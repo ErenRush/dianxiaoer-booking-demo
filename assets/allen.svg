@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="艾倫 造型設計師">
+  <defs>
+    <linearGradient id="bgA" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#DCE9F0"/>
+      <stop offset="55%" stop-color="#BDDAE6"/>
+      <stop offset="100%" stop-color="#96BCCF"/>
+    </linearGradient>
+    <linearGradient id="suitA" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#285069"/>
+      <stop offset="100%" stop-color="#142B3A"/>
+    </linearGradient>
+    <linearGradient id="ringA" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FDE68A"/>
+      <stop offset="50%" stop-color="#D4A017"/>
+      <stop offset="100%" stop-color="#2F637E"/>
+    </linearGradient>
+    <radialGradient id="skinA" cx="42%" cy="38%" r="60%">
+      <stop offset="0%" stop-color="#F8DCC2"/>
+      <stop offset="100%" stop-color="#E4B894"/>
+    </radialGradient>
+    <clipPath id="clipA">
+      <circle cx="48" cy="48" r="44"/>
+    </clipPath>
+  </defs>
+  <circle cx="48" cy="48" r="47" fill="url(#ringA)"/>
+  <g clip-path="url(#clipA)">
+    <rect width="96" height="96" fill="url(#bgA)"/>
+    <circle cx="22" cy="24" r="22" fill="#FFFFFF" fill-opacity="0.32"/>
+    <circle cx="78" cy="70" r="24" fill="#1E3A4C" fill-opacity="0.1"/>
+    <!-- 襯衫與夾克 -->
+    <path d="M12 96c2-21 15-31 36-31s34 10 36 31z" fill="url(#suitA)"/>
+    <path d="M39 66l9 13 9-13z" fill="#F8F5EE"/>
+    <path d="M35 66l13 18M61 66L48 84" stroke="#EAB308" stroke-width="1.5" stroke-opacity="0.65" stroke-linecap="round"/>
+    <!-- 頸部與耳朵 -->
+    <rect x="40" y="55" width="16" height="14" rx="6" fill="#E0B28D"/>
+    <circle cx="29" cy="44" r="4.2" fill="#E4B894"/>
+    <circle cx="67" cy="44" r="4.2" fill="#E4B894"/>
+    <!-- 臉龐 -->
+    <ellipse cx="48" cy="43" rx="18.5" ry="20.5" fill="url(#skinA)"/>
+    <!-- 俐落層次油頭 -->
+    <path d="M27.5 40c0-13 6-24 21-24 14.5 0 20.5 9 19.5 23-2.5-6-8-12-16-13-7-1-16 2-21 13-1.2 0.8-2.4 1.2-3.5 1z" fill="#2A2622"/>
+    <path d="M33 26c6-6 17-7 25-1" fill="none" stroke="#4D453E" stroke-width="2.2" stroke-linecap="round" opacity="0.7"/>
+    <path d="M29 36c0.4 4.8 1.2 8 2.2 10M67 36c-0.4 4.8-1.2 8-2.2 10" stroke="#2A2622" stroke-width="3.6" stroke-linecap="round"/>
+    <!-- 五官 -->
+    <path d="M35.5 38c2.6-1.8 5.6-1.8 8-0.2M52.5 37.8c2.4-1.6 5.4-1.6 8 0.2" fill="none" stroke="#2A2622" stroke-width="2.2" stroke-linecap="round"/>
+    <ellipse cx="40.5" cy="44" rx="2.1" ry="2.3" fill="#1F1C18"/>
+    <ellipse cx="55.5" cy="44" rx="2.1" ry="2.3" fill="#1F1C18"/>
+    <circle cx="41.2" cy="43.2" r="0.7" fill="#FFFFFF"/>
+    <circle cx="56.2" cy="43.2" r="0.7" fill="#FFFFFF"/>
+    <path d="M47.8 47c0.7 1.6 1.2 2.4 0.4 3" fill="none" stroke="#BE8F6C" stroke-width="1.2" stroke-linecap="round"/>
+    <path d="M42.5 53.5c3.5 2.5 7.5 2.5 11 0" fill="none" stroke="#9B5B48" stroke-width="2" stroke-linecap="round"/>
+    <!-- 小耳骨銀環 -->
+    <circle cx="26.5" cy="47.5" r="1.6" fill="none" stroke="#F8F5EE" stroke-width="1.2"/>
+  </g>
+  <circle cx="48" cy="48" r="44.2" fill="none" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="1"/>
+</svg>

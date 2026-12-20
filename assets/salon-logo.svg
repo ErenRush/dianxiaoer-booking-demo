@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="沐光沙龍標誌">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#19594A"/>
+      <stop offset="55%" stop-color="#103D33"/>
+      <stop offset="100%" stop-color="#09241E"/>
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FDE68A"/>
+      <stop offset="48%" stop-color="#EAB308"/>
+      <stop offset="100%" stop-color="#B8840E"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="28%" r="55%">
+      <stop offset="0%" stop-color="#FDE68A" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#103D33" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="96" height="96" rx="28" fill="url(#bgGrad)"/>
+  <rect width="96" height="96" rx="28" fill="url(#glow)"/>
+  <rect x="3" y="3" width="90" height="90" rx="25" fill="none" stroke="url(#goldGrad)" stroke-width="1.5" stroke-opacity="0.45"/>
+  <circle cx="48" cy="48" r="34" fill="none" stroke="url(#goldGrad)" stroke-width="2" stroke-opacity="0.72" stroke-dasharray="140 16"/>
+  <path d="M48 20C35.5 30 29 42 29 53.5c0 10.8 8.3 19.5 19 19.5s19-8.7 19-19.5C67 42 60.5 30 48 20z" fill="url(#goldGrad)" fill-opacity="0.18" stroke="url(#goldGrad)" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M48 28v38M48 44c5.5-5.2 10.5-7.4 15-7.4M48 53.5c-5.5-5.2-10.5-7.4-15-7.4M48 37c3.5-3.2 6.8-4.5 9.8-4.5" stroke="#F8F5EE" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="48" cy="20" r="3.8" fill="url(#goldGrad)"/>
+  <circle cx="48" cy="20" r="1.4" fill="#FFFBEB"/>
+</svg>

@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="優希 美甲暨護髮師">
+  <defs>
+    <linearGradient id="bgY" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ECE7F6"/>
+      <stop offset="55%" stop-color="#D7CCE8"/>
+      <stop offset="100%" stop-color="#BCAAD6"/>
+    </linearGradient>
+    <linearGradient id="suitY" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#5A4580"/>
+      <stop offset="100%" stop-color="#33264A"/>
+    </linearGradient>
+    <linearGradient id="ringY" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FDE68A"/>
+      <stop offset="50%" stop-color="#D9A7A0"/>
+      <stop offset="100%" stop-color="#8B6FB3"/>
+    </linearGradient>
+    <linearGradient id="hairY" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2F293B"/>
+      <stop offset="100%" stop-color="#191521"/>
+    </linearGradient>
+    <radialGradient id="skinY" cx="42%" cy="38%" r="60%">
+      <stop offset="0%" stop-color="#FCE9DF"/>
+      <stop offset="100%" stop-color="#EFC9B8"/>
+    </radialGradient>
+    <clipPath id="clipY">
+      <circle cx="48" cy="48" r="44"/>
+    </clipPath>
+  </defs>
+  <circle cx="48" cy="48" r="47" fill="url(#ringY)"/>
+  <g clip-path="url(#clipY)">
+    <rect width="96" height="96" fill="url(#bgY)"/>
+    <circle cx="74" cy="22" r="20" fill="#FFFFFF" fill-opacity="0.35"/>
+    <circle cx="20" cy="70" r="22" fill="#5A4580" fill-opacity="0.1"/>
+    <!-- 俐落鮑伯頭 -->
+    <path d="M24 44c0-16 10-27 24-27s24 11 24 27c0 12-4 19-9 21H33c-5-2-9-9-9-21z" fill="url(#hairY)"/>
+    <!-- 優雅服裝 -->
+    <path d="M14 96c3-20 15-30 34-30s31 10 34 30z" fill="url(#suitY)"/>
+    <path d="M39 66l9 10 9-10" fill="#F8F5EE"/>
+    <path d="M39 66l9 10 9-10" fill="none" stroke="#EAB308" stroke-width="1.3" stroke-linecap="round"/>
+    <rect x="41" y="55" width="14" height="14" rx="6" fill="#EAC1AF"/>
+    <!-- 臉龐 -->
+    <ellipse cx="48" cy="43" rx="17.5" ry="19.5" fill="url(#skinY)"/>
+    <ellipse cx="36" cy="48.5" rx="3.4" ry="2" fill="#E397A8" opacity="0.32"/>
+    <ellipse cx="60" cy="48.5" rx="3.4" ry="2" fill="#E397A8" opacity="0.32"/>
+    <!-- 氣質齊眉瀏海 -->
+    <path d="M30 38c1.5-12 8-19 18-19s16.5 7 18 19c-5-4.5-11-7-18-7s-13 2.5-18 7z" fill="url(#hairY)"/>
+    <!-- 金色小髮夾 -->
+    <path d="M58 31l7 2" stroke="#FDE68A" stroke-width="2.2" stroke-linecap="round"/>
+    <circle cx="57" cy="30.7" r="1.3" fill="#EAB308"/>
+    <!-- 五官 -->
+    <path d="M36.5 39c2.2-1.2 4.6-1.2 6.8 0M52.7 39c2.2-1.2 4.6-1.2 6.8 0" fill="none" stroke="#2F293B" stroke-width="1.5" stroke-linecap="round"/>
+    <ellipse cx="40.5" cy="44" rx="2.1" ry="2.4" fill="#1E1826"/>
+    <ellipse cx="55.5" cy="44" rx="2.1" ry="2.4" fill="#1E1826"/>
+    <circle cx="41.2" cy="43.1" r="0.8" fill="#FFFFFF"/>
+    <circle cx="56.2" cy="43.1" r="0.8" fill="#FFFFFF"/>
+    <path d="M43.2 53c3 2.5 6.6 2.5 9.6 0" fill="none" stroke="#BC627C" stroke-width="2" stroke-linecap="round"/>
+    <!-- 閃亮裝飾星 -->
+    <path d="M74 28l1.2 3.2L78.4 32l-3.2 1.2L74 36.4l-1.2-3.2L69.6 32l3.2-1.2z" fill="#FFFBEB" opacity="0.85"/>
+  </g>
+  <circle cx="48" cy="48" r="44.2" fill="none" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="1"/>
+</svg>

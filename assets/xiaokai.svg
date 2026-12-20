@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="小凱 首席總監">
+  <defs>
+    <linearGradient id="bgK" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#D9EBE4"/>
+      <stop offset="55%" stop-color="#B9D7CC"/>
+      <stop offset="100%" stop-color="#8EB8A9"/>
+    </linearGradient>
+    <linearGradient id="suitK" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1A594B"/>
+      <stop offset="100%" stop-color="#0B2A23"/>
+    </linearGradient>
+    <linearGradient id="ringK" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FDE68A"/>
+      <stop offset="50%" stop-color="#D4A017"/>
+      <stop offset="100%" stop-color="#9A7008"/>
+    </linearGradient>
+    <radialGradient id="skinK" cx="42%" cy="38%" r="60%">
+      <stop offset="0%" stop-color="#FCE3CB"/>
+      <stop offset="100%" stop-color="#EBC29F"/>
+    </radialGradient>
+    <clipPath id="clipK">
+      <circle cx="48" cy="48" r="44"/>
+    </clipPath>
+  </defs>
+  <circle cx="48" cy="48" r="47" fill="url(#ringK)"/>
+  <g clip-path="url(#clipK)">
+    <rect width="96" height="96" fill="url(#bgK)"/>
+    <circle cx="76" cy="20" r="22" fill="#FFFFFF" fill-opacity="0.28"/>
+    <circle cx="18" cy="72" r="24" fill="#103D33" fill-opacity="0.08"/>
+    <!-- 西裝與內搭 -->
+    <path d="M13 96c2-21 15-31 35-31s33 10 35 31z" fill="url(#suitK)"/>
+    <path d="M38 66l10 15 10-15z" fill="#F8F5EE"/>
+    <path d="M35 67l13 17-5-18z" fill="#0F352C"/>
+    <path d="M61 67l-13 17 5-18z" fill="#0F352C"/>
+    <path d="M36 66l12 10 12-10" fill="none" stroke="url(#ringK)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- 頸部與耳朵 -->
+    <rect x="40" y="55" width="16" height="14" rx="6" fill="#E6B995"/>
+    <circle cx="29" cy="44" r="4.2" fill="#E9BE9B"/>
+    <circle cx="67" cy="44" r="4.2" fill="#E9BE9B"/>
+    <!-- 臉龐 -->
+    <ellipse cx="48" cy="43" rx="18.5" ry="20.5" fill="url(#skinK)"/>
+    <!-- 精緻髮型 -->
+    <path d="M27.5 41c0-15 9-25 22.5-25 12.5 0 19.5 8 19 22-3-5-8-10-16-10-9 0-16 4-21 13-1.8 0.5-3.2 0.5-4.5 0z" fill="#1E2725"/>
+    <path d="M33 25c6-5 15-6 23-2" fill="none" stroke="#394844" stroke-width="2" stroke-linecap="round" opacity="0.65"/>
+    <path d="M28.5 37c0.6 5.5 1.5 8.5 2.5 10.5M67.5 37c-0.6 5.5-1.5 8.5-2.5 10.5" stroke="#1E2725" stroke-width="3.6" stroke-linecap="round"/>
+    <!-- 眉毛與五官 -->
+    <path d="M36.5 38.5c2.2-1.5 5-1.5 7 0M52.5 38.5c2-1.5 4.8-1.5 7 0" fill="none" stroke="#1E2725" stroke-width="1.9" stroke-linecap="round"/>
+    <ellipse cx="40.5" cy="44" rx="2.1" ry="2.4" fill="#1E2725"/>
+    <ellipse cx="55.5" cy="44" rx="2.1" ry="2.4" fill="#1E2725"/>
+    <circle cx="41.2" cy="43.2" r="0.7" fill="#FFFFFF"/>
+    <circle cx="56.2" cy="43.2" r="0.7" fill="#FFFFFF"/>
+    <!-- 細框金邊眼鏡 -->
+    <circle cx="40.5" cy="44" r="6.4" fill="none" stroke="#B8840E" stroke-width="1.2" opacity="0.75"/>
+    <circle cx="55.5" cy="44" r="6.4" fill="none" stroke="#B8840E" stroke-width="1.2" opacity="0.75"/>
+    <path d="M46.9 43.5h2.2" stroke="#B8840E" stroke-width="1.2"/>
+    <path d="M47.8 47c0.8 1.6 1.5 2.5 0.5 3.1" fill="none" stroke="#C99874" stroke-width="1.2" stroke-linecap="round"/>
+    <path d="M42.8 53.5c3.2 2.8 7.2 2.8 10.4 0" fill="none" stroke="#9E5E4B" stroke-width="2" stroke-linecap="round"/>
+    <!-- 總監小徽章 -->
+    <circle cx="61" cy="78" r="3" fill="url(#ringK)"/>
+  </g>
+  <circle cx="48" cy="48" r="44.2" fill="none" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="1"/>
+</svg>
