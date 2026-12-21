@@ -5,7 +5,32 @@
   var Api = window.ApiClient;
   var Liff = window.LiffBridge;
 
-  var SHOP_NAME = '沐光沙龍・左營概念店';
+  var VALID_THEMES = ['rose', 'emerald', 'cream', 'apricot', 'roast'];
+  var urlParams = new URLSearchParams(window.location.search);
+  var customStore = (urlParams.get('store') || '').trim();
+  var SHOP_NAME = customStore || '沐光沙龍・左營概念店';
+  var initialTheme = (urlParams.get('theme') || 'rose').toLowerCase();
+  if (VALID_THEMES.indexOf(initialTheme) === -1) initialTheme = 'rose';
+
+  function applyBrandTheme(themeName) {
+    if (VALID_THEMES.indexOf(themeName) === -1) themeName = 'rose';
+    document.documentElement.setAttribute('data-theme', themeName);
+    document.querySelectorAll('[data-set-theme]').forEach(function (btn) {
+      btn.classList.toggle('is-active', btn.getAttribute('data-set-theme') === themeName);
+    });
+    return themeName;
+  }
+
+  function applyStoreBrandDOM() {
+    if (!customStore) return;
+    document.title = '店小二預約通｜' + SHOP_NAME + ' 互動示範';
+    var sub = document.querySelector('.brand-sub');
+    if (sub) sub.textContent = SHOP_NAME;
+    var liffTitle = document.querySelector('.liff-title');
+    if (liffTitle) {
+      liffTitle.innerHTML = escapeHtml(SHOP_NAME) + ' <span class="line-verify-badge" title="LINE 官方帳號認證">✓</span>';
+    }
+  }
   var SHOP_ADDR = '高雄市左營區博愛三路 168 號 2 樓';
   var SHOP_PHONE = '07-345-8820';
   var SERVICE_CATEGORIES = ['全部', '剪髮', '染燙', '護髮', '美甲'];
@@ -967,25 +992,27 @@
     if (!header) return;
 
     var today = D.getTodayISO();
-    var todayList = getTodayBookingsSorted(today);
-    var activeCount = todayList.filter(function (b) { return b.status !== 'cancelled'; }).length;
-    var estRevenue = todayList.reduce(function (sum, b) {
+    var activeDate = ui.timelineDate || today;
+    var activeList = getTodayBookingsSorted(activeDate);
+    var activeCount = activeList.filter(function (b) { return b.status !== 'cancelled'; }).length;
+    var estRevenue = activeList.reduce(function (sum, b) {
       return D.isRevenueCounting(b) ? sum + Number(b.price || 0) : sum;
     }, 0);
-    var newCount = todayList.filter(function (b) { return b.isNew && b.status !== 'cancelled'; }).length;
+    var newCount = activeList.filter(function (b) { return b.isNew && b.status !== 'cancelled'; }).length;
+    var datePrefix = getDayRelativeLabel(activeDate) || formatDateCompact(activeDate);
 
     header.innerHTML =
       '<div class="owner-top-row">' +
         '<div class="owner-shop-title"><span>' + SHOP_NAME + '</span><span class="owner-demo-tag">' + (store.mode === 'api' ? 'API 連線' : '示範資料') + '</span></div>' +
-        '<div class="owner-date-label">' + D.formatDateTW(today) + '</div>' +
+        '<div class="owner-date-label" id="owner-header-date">' + D.formatDateTW(activeDate) + '</div>' +
       '</div>' +
       '<div class="kpi-grid">' +
         '<div class="kpi-card">' +
-          '<div class="kpi-label">今日有效預約' + (newCount > 0 ? '（新單 ' + newCount + '）' : '') + '</div>' +
+          '<div class="kpi-label">' + datePrefix + '有效預約' + (newCount > 0 ? '（新單 ' + newCount + '）' : '') + '</div>' +
           '<div class="kpi-val">' + activeCount + ' 筆</div>' +
         '</div>' +
         '<div class="kpi-card">' +
-          '<div class="kpi-label">今日預估營業額</div>' +
+          '<div class="kpi-label">' + datePrefix + '預估營業額</div>' +
           '<div class="kpi-val is-gold">' + formatNT(estRevenue) + '</div>' +
         '</div>' +
       '</div>' +
@@ -1232,7 +1259,7 @@
         '</div>' +
         '<button type="button" class="btn btn-gold btn-sm" id="btn-export-csv">匯出 CSV</button>' +
       '</div>' +
-      '<div class="chip-row">' +
+      '<div class="chip-row chip-row-wrap">' +
         '<button type="button" class="chip-btn ' + (ui.customerFilter === 'all' ? 'is-active' : '') + '" data-cust-filter="all">全部（' + enriched.length + '）</button>' +
         '<button type="button" class="chip-btn ' + (ui.customerFilter === 'vip' ? 'is-active' : '') + '" data-cust-filter="vip">VIP（' + vipCount + '）</button>' +
         '<button type="button" class="chip-btn ' + (ui.customerFilter === 'regular' ? 'is-active' : '') + '" data-cust-filter="regular">熟客（' + regularCount + '）</button>' +
@@ -2024,4 +2051,29 @@
     .catch(function () {
       return refreshFromBackend(false);
     });
+
+  (function initBrandThemeSystem() {
+    function run() {
+      applyBrandTheme(initialTheme);
+      applyStoreBrandDOM();
+      document.querySelectorAll('[data-set-theme]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var nextTheme = applyBrandTheme(btn.getAttribute('data-set-theme'));
+          showToast('已切換主題色系：' + btn.textContent.trim(), 'success');
+          initialTheme = nextTheme;
+        });
+      });
+      var mobileThemeBtn = document.getElementById('mobile-theme-cycle');
+      if (mobileThemeBtn) {
+        mobileThemeBtn.addEventListener('click', function () {
+          var nextIdx = (VALID_THEMES.indexOf(initialTheme) + 1) % VALID_THEMES.length;
+          initialTheme = applyBrandTheme(VALID_THEMES[nextIdx]);
+          var labels = { rose: '柔霧玫瑰', emerald: '墨綠暖金', cream: '奶油奶茶', apricot: '暖陽杏橘', roast: '深焙木質' };
+          showToast('已切換主題：' + labels[initialTheme], 'success');
+        });
+      }
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
+    else run();
+  })();
 })();
