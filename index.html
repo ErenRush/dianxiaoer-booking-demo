@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-Hant-TW">
+<html lang="zh-Hant-TW" data-theme="rose">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -44,6 +44,7 @@
       </nav>
 
       <div class="top-actions">
+        <a href="https://lin.ee/8va5i4d" target="_blank" rel="noopener noreferrer" id="mobile-cta-btn" class="mobile-cta-pill" title="前往店小二數位官方 LINE">免費排範例 →</a>
         <button type="button" id="btn-reset-demo" class="reset-btn" title="清除目前操作並還原初始示範資料">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
@@ -81,10 +82,20 @@
             <span class="badge badge-status-cancelled">已取消</span>
           </div>
         </div>
-        <div class="hint-pricing">
-          <span class="hint-pricing-dot" aria-hidden="true"></span>
-          單店不限人頭・月費 <strong>NT$299</strong> 不加價
+        <div class="theme-picker-card" aria-label="切換品牌主題色系">
+          <div class="theme-picker-title">切換主題色系（10 秒品牌預覽）</div>
+          <div class="theme-swatches" id="theme-swatches-desktop">
+            <button type="button" class="theme-swatch is-active" data-set-theme="rose" title="柔霧乾燥玫瑰（美甲／沙龍）"><span class="swatch-dot" style="background:#7D3C52"></span>柔霧玫瑰</button>
+            <button type="button" class="theme-swatch" data-set-theme="emerald" title="質感墨綠暖金（商務顧問）"><span class="swatch-dot" style="background:#103D33"></span>墨綠暖金</button>
+            <button type="button" class="theme-swatch" data-set-theme="cream" title="奶油奶茶極簡（韓系美容）"><span class="swatch-dot" style="background:#6B4F3B"></span>奶油奶茶</button>
+            <button type="button" class="theme-swatch" data-set-theme="apricot" title="暖陽杏橘活力（寵物／烘焙）"><span class="swatch-dot" style="background:#9A4A1C"></span>暖陽杏橘</button>
+            <button type="button" class="theme-swatch" data-set-theme="roast" title="深焙木質（餐飲／理髮）"><span class="swatch-dot" style="background:#3D2B1F"></span>深焙木質</button>
+          </div>
         </div>
+        <a href="https://lin.ee/8va5i4d" target="_blank" rel="noopener noreferrer" id="desktop-cta-btn" class="hint-pricing hint-cta-link">
+          <span class="hint-pricing-dot" aria-hidden="true"></span>
+          <span class="hint-cta-text">免費幫我的店排一版範例 →</span>
+        </a>
       </div>
     </aside>
 
@@ -111,7 +122,7 @@
               </div>
             </div>
             <div class="liff-header-actions">
-              <span id="liff-mode-chip" class="liff-mode-chip">示範模式</span>
+              <button type="button" id="mobile-theme-cycle" class="liff-theme-btn" title="切換主題色系">換色</button><span id="liff-mode-chip" class="liff-mode-chip">示範模式</span>
             </div>
           </div>
 
@@ -170,6 +181,9 @@
       <div class="phone-home-indicator" aria-hidden="true"></div>
     </section>
   </main>
+  <footer class="powered-by-footer">
+    <a href="https://lin.ee/8va5i4d" target="_blank" rel="noopener noreferrer">Powered by 店小二預約通（@053kpdzw）</a>
+  </footer>
 
   <!-- 通用確認對話框（重設 / 取消預約） -->
   <div id="confirm-backdrop" class="confirm-backdrop" hidden>
