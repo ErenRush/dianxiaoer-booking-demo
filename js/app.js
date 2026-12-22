@@ -269,14 +269,14 @@
     if (liffStatus.status === 'logged_in' || liffStatus.status === 'ready') {
       cls = 'is-line';
     } else if (isApi) {
-      label = 'API 連線';
+      label = '即時連線';
       cls = 'is-api';
     }
 
     if (globalPill) {
       globalPill.textContent = label;
       globalPill.className = 'demo-pill' + (cls ? ' ' + cls : '');
-      globalPill.title = isApi ? '目前連線至 Node.js 後端 REST API' : '目前使用瀏覽器本機示範資料';
+      globalPill.title = isApi ? '目前連線至雲端預約後端' : '目前使用瀏覽器本機示範資料';
     }
     if (modeChip) {
       modeChip.textContent = label;
@@ -288,7 +288,7 @@
       } else if (isApi) {
         liffSub.textContent = '即時同步後端資料庫' + (store.lineConfigured ? '・LINE 已連線' : '・模擬推播');
       } else {
-        liffSub.textContent = 'LIFF 快速預約・示範模式';
+        liffSub.textContent = '官方 LINE 預約中心・示範模式';
       }
     }
   }
@@ -328,7 +328,7 @@
             updateModeBadges();
             renderAll();
             if (showErr) {
-              showToast('無法連線至後端 API，已自動切換為示範模式', true);
+              showToast('暫時無法連線至雲端後端，已自動切換為示範模式', true);
             }
           });
         }
@@ -399,7 +399,7 @@
       new Blob([icsLines.join('\r\n')], { type: 'text/calendar;charset=utf-8' }),
       '沐光沙龍預約_' + booking.code + '.ics'
     );
-    showToast('已下載 .ics 行事曆檔');
+    showToast('已下載行事曆檔案，點開即可加入行事曆');
   }
 
   function buildGoogleCalendarUrl(booking) {
@@ -578,15 +578,13 @@
     });
     stepperHtml += '</div></div>';
 
-    var heroHtml =
-      '<div class="hero-banner">' +
-        '<div class="hero-top">' +
-          '<span class="hero-tag">✦ 線上即時空檔</span>' +
-          '<span class="hero-speed">最快 15 秒完成預約</span>' +
-        '</div>' +
-        '<h2 class="hero-title">今天想換個好心情嗎？</h2>' +
-        '<p class="hero-sub">高雄市左營區博愛三路 168 號 2 樓｜免下載、LINE 直接約</p>' +
-      '</div>';
+    var heroHtml = w.step === 1
+      ? '<div class="hero-banner">' +
+          '<span class="hero-kicker">' + escapeHtml(SHOP_NAME) + '・線上即時空檔</span>' +
+          '<h1 class="hero-title">今天想換個好心情嗎？</h1>' +
+          '<p class="hero-desc">' + escapeHtml(SHOP_ADDR) + '｜免下載、LINE 15 秒預約</p>' +
+        '</div>'
+      : '';
 
     var bodyHtml = '';
     if (w.step === 1) bodyHtml = renderStep1Service();
@@ -839,11 +837,11 @@
       '</div>' +
 
       '<div class="calendar-actions">' +
-        '<button type="button" class="btn btn-gold btn-sm" data-download-ics="' + bk.id + '">加入行事曆 (.ics)</button>' +
-        '<a class="btn btn-outline btn-sm" href="' + gcalUrl + '" target="_blank" rel="noopener noreferrer">Google 行事曆 ↗</a>' +
+        '<button type="button" class="btn btn-primary btn-sm" data-download-ics="' + bk.id + '">加到行事曆</button>' +
+        '<a class="btn btn-gold btn-sm" href="' + escapeHtml(gcalUrl) + '" target="_blank" rel="noopener noreferrer">加入 Google 行事曆</a>' +
       '</div>' +
 
-      '<div class="section-heading"><h3>模擬 LINE 官方帳號通知</h3><span>Flex 卡片</span></div>' +
+      '<div class="section-heading"><h3>模擬 LINE 官方帳號通知</h3><span>LINE 卡片通知</span></div>' +
       '<div class="line-preview-box">' +
         '<div class="line-chat-topbar">' +
           '<div class="line-chat-topbar-left"><span>‹</span><span>' + SHOP_NAME + '</span></div>' +
@@ -932,6 +930,8 @@
         var meta = D.STATUS_META[b.status] || D.STATUS_META.pending;
         var endTime = D.minutesToTime(D.timeToMinutes(b.startTime) + b.duration);
         var canModify = b.status === 'pending' || b.status === 'rescheduled';
+        var canCalendar = b.status !== 'cancelled' && b.status !== 'no_show';
+        var gcalUrl = canCalendar ? buildGoogleCalendarUrl(b) : '';
 
         return (
           '<article class="my-bk-card is-status-' + b.status + '">' +
@@ -949,6 +949,12 @@
               (b.note ? '<div>備註：' + escapeHtml(b.note) + '</div>' : '') +
               (b.status === 'cancelled' ? '<div style="color:var(--st-cancelled-fg);">此預約已取消，時段已自動釋放</div>' : '') +
             '</div>' +
+            (canCalendar
+              ? '<div class="my-bk-cal-actions">' +
+                  '<button type="button" class="btn btn-outline btn-sm" data-download-ics="' + b.id + '">加到行事曆</button>' +
+                  '<a class="btn btn-gold btn-sm" href="' + escapeHtml(gcalUrl) + '" target="_blank" rel="noopener noreferrer">加入 Google 行事曆</a>' +
+                '</div>'
+              : '') +
             (canModify
               ? '<div class="my-bk-actions">' +
                   '<button type="button" class="btn btn-sky-soft btn-sm" data-my-reschedule="' + b.id + '">改期</button>' +
@@ -1003,7 +1009,7 @@
 
     header.innerHTML =
       '<div class="owner-top-row">' +
-        '<div class="owner-shop-title"><span>' + SHOP_NAME + '</span><span class="owner-demo-tag">' + (store.mode === 'api' ? 'API 連線' : '示範資料') + '</span></div>' +
+        '<div class="owner-shop-title"><span>' + SHOP_NAME + '</span><span class="owner-demo-tag">' + (store.mode === 'api' ? '即時連線' : '示範資料') + '</span></div>' +
         '<div class="owner-date-label" id="owner-header-date">' + D.formatDateTW(activeDate) + '</div>' +
       '</div>' +
       '<div class="kpi-grid">' +
@@ -1078,7 +1084,7 @@
             '<div class="bk-customer-row">' +
               '<div class="bk-name">' +
                 '<span>' + escapeHtml(cust ? cust.name : '顧客') + '</span>' +
-                (cust && cust.isVip ? '<span class="badge badge-gold">VIP</span>' : '') +
+                (cust && cust.isVip ? '<span class="badge badge-gold">貴賓</span>' : '') +
                 (stats.noShows > 0 ? '<span class="badge badge-danger">放鳥 ' + stats.noShows + '</span>' : '') +
               '</div>' +
               '<div class="bk-price ' + (b.status === 'cancelled' ? 'is-cancelled' : '') + '">' + formatNT(b.price) + '</div>' +
@@ -1228,7 +1234,7 @@
               '<div>' +
                 '<div class="cust-name">' +
                   '<span>' + escapeHtml(c.name) + '</span>' +
-                  (c.isVip ? '<span class="badge badge-gold">VIP</span>' : '') +
+                  (c.isVip ? '<span class="badge badge-gold">貴賓</span>' : '') +
                   (!c.isVip && s.visits >= 3 ? '<span class="badge badge-forest">熟客</span>' : '') +
                   (s.pendingVisits > 0 && !hasOnlyPending ? '<span class="badge badge-status-pending">待到店 ' + s.pendingVisits + '</span>' : '') +
                   (hasOnlyCancelled ? '<span class="badge badge-status-cancelled">已取消</span>' : '') +
@@ -1237,7 +1243,7 @@
                 '<div class="cust-phone">' + escapeHtml(D.formatPhonePretty(c.phone)) + '</div>' +
               '</div>' +
               '<button type="button" class="vip-toggle-btn ' + (c.isVip ? 'is-vip' : '') + '" data-toggle-vip="' + c.id + '">' +
-                (c.isVip ? '★ 取消 VIP' : '☆ 設為 VIP') +
+                (c.isVip ? '★ 取消貴賓' : '☆ 設為貴賓') +
               '</button>' +
             '</div>' +
             '<div class="cust-stats-grid">' +
@@ -1257,11 +1263,11 @@
           '<span class="search-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg></span>' +
           '<input type="search" id="owner-cust-search" class="search-input" placeholder="搜尋姓名或手機" value="' + escapeHtml(ui.customerSearch) + '" />' +
         '</div>' +
-        '<button type="button" class="btn btn-gold btn-sm" id="btn-export-csv">匯出 CSV</button>' +
+        '<button type="button" class="btn btn-gold btn-sm" id="btn-export-csv" title="下載顧客名單試算表">匯出名單</button>' +
       '</div>' +
       '<div class="chip-row chip-row-wrap">' +
         '<button type="button" class="chip-btn ' + (ui.customerFilter === 'all' ? 'is-active' : '') + '" data-cust-filter="all">全部（' + enriched.length + '）</button>' +
-        '<button type="button" class="chip-btn ' + (ui.customerFilter === 'vip' ? 'is-active' : '') + '" data-cust-filter="vip">VIP（' + vipCount + '）</button>' +
+        '<button type="button" class="chip-btn ' + (ui.customerFilter === 'vip' ? 'is-active' : '') + '" data-cust-filter="vip">貴賓（' + vipCount + '）</button>' +
         '<button type="button" class="chip-btn ' + (ui.customerFilter === 'regular' ? 'is-active' : '') + '" data-cust-filter="regular">熟客（' + regularCount + '）</button>' +
         '<button type="button" class="chip-btn ' + (ui.customerFilter === 'noshow' ? 'is-active' : '') + '" data-cust-filter="noshow">放鳥警示（' + noShowWarnCount + '）</button>' +
       '</div>' +
@@ -1300,7 +1306,7 @@
             '<div class="push-slot-info">' +
               '<div class="push-slot-cust">' +
                 escapeHtml(cust ? cust.name : '顧客') +
-                (cust && cust.isVip ? ' ★VIP' : '') +
+                (cust && cust.isVip ? ' ★貴賓' : '') +
                 (stats.noShows > 0 ? ' ⚠放鳥紀錄' : '') +
               '</div>' +
               '<div class="push-slot-svc">' + escapeHtml(svc ? svc.name : '') + '（' + b.duration + '分）</div>' +
@@ -1331,7 +1337,7 @@
               '<div class="line-flex-wrap">' +
                 '<div class="line-flex-card">' +
                   '<div class="line-flex-head is-push">' +
-                    '<div class="line-flex-kicker">早 8:00 自動推播 Flex 卡片</div>' +
+                    '<div class="line-flex-kicker">早 8:00 自動推播 LINE 卡片</div>' +
                     '<div class="line-flex-title">' + escapeHtml(stylist.name) + ' 早安！今日共有 ' + list.length + ' 筆預約</div>' +
                   '</div>' +
                   '<div class="line-flex-body">' +
@@ -1514,7 +1520,7 @@
     document.getElementById('btn-reset-demo').addEventListener('click', function () {
       openConfirmDialog({
         title: '確定重設示範資料？',
-        desc: '將會清除您在顧客端與老闆後台所做的預約、改期、取消、公休與 VIP 修改，還原至初始示範狀態。',
+        desc: '將會清除您在顧客端與老闆後台所做的預約、改期、取消、公休與貴賓標籤修改，還原至初始示範狀態。',
         okLabel: '確定重設',
         okClass: 'btn-primary',
         onConfirm: function () {
@@ -1828,7 +1834,7 @@
         Api.updateCustomer(c.id, { isVip: nextVip })
           .then(function () { return refreshFromBackend(false); })
           .then(function () {
-            showToast(c.name + (nextVip ? ' 已標記為 VIP' : ' 已取消 VIP 標籤'));
+            showToast(c.name + (nextVip ? ' 已標記為貴賓' : ' 已取消貴賓標籤'));
           })
           .catch(function (err) {
             showToast((err && err.message) || '更新顧客失敗', true);
@@ -1839,10 +1845,10 @@
         Api.exportCustomersCsv()
           .then(function (res) {
             triggerDownload(res.blob, res.filename);
-            showToast('已匯出 ' + res.filename);
+            showToast('已匯出顧客名單試算表（共 ' + store.customers.length + ' 筆）');
           })
           .catch(function (err) {
-            showToast((err && err.message) || 'CSV 匯出失敗', true);
+            showToast((err && err.message) || '名單匯出失敗', true);
           });
         return;
       }

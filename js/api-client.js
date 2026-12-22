@@ -491,13 +491,13 @@
   }
 
   function buildCsvContent(store) {
-    var header = ['姓名', '手機', '標籤', '來店次數', '預約中筆數', '放鳥次數', '最近預約', '累計消費', '待結金額'];
+    var header = ['姓名', '手機', '顧客標籤', '來店次數', '預約中筆數', '未出席次數', '最近預約', '累計消費（元）', '待結金額（元）'];
     var rows = [header.map(csvCell).join(',')];
 
     store.customers.forEach(function (cust) {
       var stats = getCustomerComputedStats(store, cust);
       var tags = [];
-      if (cust.isVip) tags.push('VIP');
+      if (cust.isVip) tags.push('貴賓');
       if (stats.noShows > 0) tags.push('放鳥警示');
       if (!tags.length) tags.push(stats.visits >= 3 ? '熟客' : '一般顧客');
 
@@ -765,7 +765,7 @@
       return fetch(root + path, opts).then(function (res) {
         if (!res.ok) {
           return res.json().catch(function () { return {}; }).then(function (body) {
-            throw makeHttpError(res.status, body.error || body.message || ('API 請求失敗（' + res.status + '）'));
+            throw makeHttpError(res.status, body.error || body.message || ('連線請求失敗（' + res.status + '）'));
           });
         }
         return res.json();
@@ -865,7 +865,7 @@
       exportCustomersCsv: function () {
         var filename = '沐光沙龍_顧客名單_' + formatDateCompactNoDash(getTodayISO()) + '.csv';
         return fetch(root + '/api/customers/export.csv').then(function (res) {
-          if (!res.ok) throw makeHttpError(res.status, 'CSV 匯出失敗');
+          if (!res.ok) throw makeHttpError(res.status, '名單匯出失敗');
           return res.blob().then(function (blob) {
             return { blob: blob, filename: filename };
           });

@@ -4,12 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>店小二預約通｜沐光沙龍・左營概念店 互動示範</title>
-  <meta name="description" content="店小二數位｜店小二預約通（LINE LIFF 顧客預約＋我的預約＋老闆極簡後台）雙視角互動示範程式。" />
+  <meta name="description" content="店小二數位｜店小二預約通（官方 LINE 顧客預約＋我的預約＋老闆極簡後台）雙視角互動示範程式。" />
   <link rel="icon" type="image/svg+xml" href="assets/salon-logo.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/style.css?v=20261222align" />
 </head>
 <body>
   <!-- 頂部固定切換列 -->
@@ -20,7 +20,7 @@
         <div class="brand-text">
           <div class="brand-title-row">
             <span class="brand-name">店小二預約通</span>
-            <span id="global-status-pill" class="demo-pill" title="目前連線與 LINE LIFF 狀態">示範模式</span>
+            <span id="global-status-pill" class="demo-pill" title="目前連線狀態">示範模式</span>
           </div>
           <span class="brand-sub">沐光沙龍・左營概念店</span>
         </div>
@@ -31,7 +31,7 @@
           <span class="switch-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
           </span>
-          <span class="switch-label-full">顧客端（LINE LIFF）</span>
+          <span class="switch-label-full">顧客端（LINE 預約畫面）</span>
           <span class="switch-label-short">顧客端</span>
         </button>
         <button type="button" class="switch-btn" data-view="owner" aria-pressed="false">
@@ -44,7 +44,7 @@
       </nav>
 
       <div class="top-actions">
-        <a href="https://lin.ee/8va5i4d" target="_blank" rel="noopener noreferrer" id="mobile-cta-btn" class="mobile-cta-pill" title="前往店小二數位官方 LINE">免費排範例 →</a>
+        <a href="https://erenrush.github.io/dianxiaoer-own-booking/" target="_blank" rel="noopener noreferrer" id="mobile-cta-btn" class="mobile-cta-pill" title="前往店小二數位預約諮詢">免費諮詢 →</a>
         <button type="button" id="btn-reset-demo" class="reset-btn" title="清除目前操作並還原初始示範資料">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
@@ -55,6 +55,18 @@
       </div>
     </div>
   </header>
+
+  <!-- 示範頁導流橫幅：對齊店小二自家版品牌質感並提供雙向回流入口 -->
+  <div class="demo-return-banner" role="note" aria-label="店小二數位美業示範頁導流橫幅">
+    <div class="demo-return-inner">
+      <span class="demo-return-tag">美業示範頁</span>
+      <span class="demo-return-text"><span class="demo-return-long">想為自己的店打造同款 LINE 預約系統？</span><span class="demo-return-short">想要同款預約系統？</span></span>
+      <div class="demo-return-actions">
+        <a class="demo-return-cta" href="https://erenrush.github.io/dianxiaoer-own-booking/" target="_blank" rel="noopener noreferrer">預約免費諮詢 →</a>
+        <a class="demo-return-secondary" href="https://erenrush.github.io/dianxiaoer-digital/" target="_blank" rel="noopener noreferrer">店小二官網</a>
+      </div>
+    </div>
+  </div>
 
   <!-- 主舞台：桌機顯示高質感置中手機外框，手機自然滿版 -->
   <main class="stage">
@@ -69,7 +81,7 @@
           <li><strong>顧客 4 步預約</strong>：送出後老闆時間軸立即出現「新預約」，時段同步鎖為「已約滿」。</li>
           <li><strong>顧客「我的預約」</strong>：支援改期與取消預約；取消後釋放時段，後台同步顯示「已取消」。</li>
           <li><strong>後台補單／公休</strong>：電話補單與師傅公休即時阻擋顧客端撞單，狀態色票一目了然。</li>
-          <li><strong>真實匯出下載</strong>：支援 .ics 行事曆、Google 行事曆與 UTF-8 BOM CSV 顧客名單。</li>
+          <li><strong>真實匯出下載</strong>：支援一鍵加到行事曆、Google 行事曆與匯出顧客名單試算表。</li>
         </ul>
         <div class="hint-legend">
           <div class="hint-legend-title">統一狀態色票</div>
@@ -92,10 +104,14 @@
             <button type="button" class="theme-swatch" data-set-theme="roast" title="深焙木質（餐飲／理髮）"><span class="swatch-dot" style="background:#3D2B1F"></span>深焙木質</button>
           </div>
         </div>
-        <a href="https://lin.ee/8va5i4d" target="_blank" rel="noopener noreferrer" id="desktop-cta-btn" class="hint-pricing hint-cta-link">
+        <a href="https://erenrush.github.io/dianxiaoer-own-booking/" target="_blank" rel="noopener noreferrer" id="desktop-own-booking-link" class="hint-pricing hint-cta-link">
           <span class="hint-pricing-dot" aria-hidden="true"></span>
-          <span class="hint-cta-text">免費幫我的店排一版範例 →</span>
+          <span class="hint-cta-text">預約店小二免費諮詢・打造同款系統 →</span>
         </a>
+        <div class="hint-sub-links">
+          <a href="https://erenrush.github.io/dianxiaoer-digital/" target="_blank" rel="noopener noreferrer" class="hint-own-link">店小二數位官網 →</a>
+          <a href="https://lin.ee/8va5i4d" target="_blank" rel="noopener noreferrer" id="desktop-cta-btn" class="hint-own-link">官方 LINE @053kpdzw</a>
+        </div>
       </div>
     </aside>
 
@@ -111,14 +127,14 @@
       </div>
 
       <div class="phone-screen">
-        <!-- 視角 A：顧客手機端（LINE LIFF） -->
-        <div id="view-customer" class="app-view is-active" role="region" aria-label="顧客端 LINE LIFF 預約">
+        <!-- 視角 A：顧客手機端（官方 LINE 預約畫面） -->
+        <div id="view-customer" class="app-view is-active" role="region" aria-label="顧客端 LINE 預約畫面">
           <div class="liff-header">
             <div class="liff-header-left">
               <img src="assets/salon-logo.svg" alt="沐光沙龍" class="liff-avatar" width="30" height="30" />
               <div class="liff-title-wrap">
                 <div class="liff-title">沐光沙龍・左營概念店 <span class="line-verify-badge" title="LINE 官方帳號認證">✓</span></div>
-                <div class="liff-subtitle" id="liff-status-sub">LIFF 快速預約・示範模式</div>
+                <div class="liff-subtitle" id="liff-status-sub">官方 LINE 預約中心・示範模式</div>
               </div>
             </div>
             <div class="liff-header-actions">
@@ -182,7 +198,21 @@
     </section>
   </main>
   <footer class="powered-by-footer">
-    <a href="https://lin.ee/8va5i4d" target="_blank" rel="noopener noreferrer">Powered by 店小二預約通（@053kpdzw）</a>
+    <div class="footer-own-cta">
+      <p class="footer-own-title">想為自己的店打造同款 LINE 預約系統？</p>
+      <div class="footer-own-actions">
+        <a class="footer-own-btn" href="https://erenrush.github.io/dianxiaoer-own-booking/" target="_blank" rel="noopener noreferrer">預約店小二免費諮詢 →</a>
+        <a class="footer-own-sub" href="https://erenrush.github.io/dianxiaoer-digital/" target="_blank" rel="noopener noreferrer">逛逛店小二數位官網</a>
+        <a class="footer-own-sub" href="https://lin.ee/8va5i4d" target="_blank" rel="noopener noreferrer">加官方 LINE @053kpdzw</a>
+      </div>
+    </div>
+    <div class="footer-links">
+      <a href="https://lin.ee/8va5i4d" target="_blank" rel="noopener noreferrer">由 店小二數位 提供技術支援・官方 LINE @053kpdzw</a>
+      <span aria-hidden="true">・</span>
+      <a href="https://erenrush.github.io/dianxiaoer-digital/" target="_blank" rel="noopener noreferrer">店小二數位官網</a>
+      <span aria-hidden="true">・</span>
+      <a href="https://erenrush.github.io/dianxiaoer-own-booking/" target="_blank" rel="noopener noreferrer">免費諮詢預約頁</a>
+    </div>
   </footer>
 
   <!-- 通用確認對話框（重設 / 取消預約） -->
@@ -200,9 +230,9 @@
   <!-- 輕量提示氣泡（固定於頂列下方，絕不遮擋內容或底部導覽列） -->
   <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
 
-  <script src="js/config.js"></script>
-  <script src="js/liff-bridge.js"></script>
-  <script src="js/api-client.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/config.js?v=20261222align"></script>
+  <script src="js/liff-bridge.js?v=20261222align"></script>
+  <script src="js/api-client.js?v=20261222align"></script>
+  <script src="js/app.js?v=20261222align"></script>
 </body>
 </html>

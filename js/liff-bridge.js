@@ -164,12 +164,12 @@
                 })
                 .catch(function () {
                   state.status = 'ready';
-                  state.label = 'LINE LIFF 就緒';
+                  state.label = 'LINE 預約已就緒';
                   return getStatus();
                 });
             }
             state.status = 'ready';
-            state.label = 'LINE LIFF 就緒';
+            state.label = 'LINE 預約已就緒';
             return getStatus();
           })
           .catch(function () {

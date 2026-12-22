@@ -3401,3 +3401,270 @@ body,
   background: var(--brand-primary-soft) !important;
   color: var(--brand-primary) !important;
 }
+
+/* ==========================================================================
+   2026-12-22 回連自家預約頁導流：頂部示範橫幅、桌機側欄連結、頁尾諮詢區
+   ========================================================================== */
+:root {
+  --demo-banner-h: 38px;
+}
+.demo-return-banner {
+  position: fixed;
+  top: var(--top-bar-h);
+  left: 0;
+  right: 0;
+  z-index: 490;
+  height: var(--demo-banner-h);
+  background: var(--brand-primary-soft, #f6ecef);
+  border-bottom: 1px solid var(--brand-border-strong, rgba(0, 0, 0, 0.12));
+  box-shadow: 0 4px 12px rgba(20, 20, 20, 0.06);
+}
+.demo-return-inner {
+  max-width: 1240px;
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--brand-text, #2b2326);
+  white-space: nowrap;
+}
+.demo-return-tag {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--brand-primary);
+  color: var(--brand-text-on-primary, #fff);
+  font-size: 11px;
+  font-weight: 700;
+}
+.demo-return-text {
+  font-weight: 600;
+}
+.demo-return-short {
+  display: none;
+}
+.demo-return-cta {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--brand-primary-dark) 0%, var(--brand-primary) 100%);
+  color: var(--brand-text-on-primary, #fff) !important;
+  font-weight: 700;
+  text-decoration: none;
+}
+.demo-return-cta:hover {
+  filter: brightness(1.08);
+}
+.stage {
+  padding-top: calc(var(--top-bar-h) + var(--demo-banner-h) + 18px);
+}
+.phone-shell {
+  height: min(796px, calc(100vh - var(--top-bar-h) - var(--demo-banner-h) - 36px));
+}
+.hint-own-link {
+  display: block;
+  margin-top: 10px;
+  padding: 8px 10px;
+  border: 1px dashed var(--brand-primary);
+  border-radius: var(--radius-sm, 10px);
+  color: var(--brand-primary);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.55;
+  text-align: center;
+  text-decoration: none;
+}
+.hint-own-link:hover {
+  background: var(--brand-primary-soft);
+}
+.powered-by-footer {
+  padding: 18px 16px 24px;
+  /* 桌機版 .stage-bg-pattern 為 fixed 不透明底圖，頁尾需提高層級才不會被蓋住 */
+  position: relative;
+  z-index: 1;
+}
+.footer-own-cta {
+  max-width: 520px;
+  margin: 0 auto 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--brand-border-strong, rgba(0, 0, 0, 0.12));
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.72);
+}
+.footer-own-title {
+  margin: 0 0 10px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--brand-text, #2b2326);
+}
+.footer-own-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 14px;
+}
+.footer-own-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--brand-primary-dark) 0%, var(--brand-primary) 100%);
+  color: var(--brand-text-on-primary, #fff) !important;
+  border-bottom: none !important;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.footer-own-btn:hover {
+  filter: brightness(1.08);
+}
+.footer-own-sub {
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+@media (max-width: 720px) {
+  :root {
+    --demo-banner-h: 36px;
+  }
+  .demo-return-inner {
+    padding: 0 10px;
+    gap: 7px;
+    font-size: 12px;
+  }
+  .demo-return-tag {
+    display: none;
+  }
+  .demo-return-long {
+    display: none;
+  }
+  .demo-return-short {
+    display: inline;
+  }
+  .demo-return-cta {
+    padding: 4px 10px;
+    font-size: 12px;
+  }
+  .stage {
+    padding-top: calc(var(--top-bar-h) + var(--demo-banner-h));
+  }
+  .phone-shell {
+    height: calc(100dvh - var(--top-bar-h) - var(--demo-banner-h));
+  }
+  .toast-container {
+    top: calc(var(--top-bar-h) + var(--demo-banner-h) + 8px);
+  }
+}
+@media (max-width: 340px) {
+  .demo-return-short {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   2026-12-22 全面對齊店小二自家版：微光橫幅、雙向回流入口、我的預約行事曆列
+   ========================================================================== */
+.hero-banner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle at 88% 18%, rgba(253, 230, 138, 0.22) 0%, transparent 45%),
+    linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: auto, 20px 20px, 20px 20px;
+  pointer-events: none;
+}
+.hero-kicker {
+  position: relative;
+  z-index: 1;
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(253, 230, 138, 0.18);
+  border: 1px solid rgba(253, 230, 138, 0.4);
+  color: var(--brand-accent-pale, #fde68a);
+  font-size: 10.5px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.hero-desc {
+  position: relative;
+  z-index: 1;
+  margin: 4px 0 0;
+  font-size: 11.5px;
+  color: rgba(248, 245, 238, 0.88);
+  line-height: 1.5;
+}
+.demo-return-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.demo-return-secondary {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--brand-primary);
+  color: var(--brand-primary);
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  background: rgba(255, 255, 255, 0.72);
+}
+.demo-return-secondary:hover {
+  background: #ffffff;
+}
+.hint-sub-links {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 8px;
+}
+.hint-sub-links .hint-own-link {
+  margin-top: 0;
+  padding: 7px 6px;
+}
+.my-bk-cal-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px dashed var(--border);
+}
+.my-bk-cal-actions + .my-bk-actions {
+  margin-top: 7px;
+  padding-top: 0;
+  border-top: none;
+}
+@media (max-width: 720px) {
+  .demo-return-secondary {
+    display: none;
+  }
+}
+/* 修正深色頂欄文字對比度，對齊自家版清晰度 */
+.liff-title {
+  color: var(--brand-text-on-primary, #f8f5ee) !important;
+}
+.liff-subtitle {
+  color: rgba(248, 245, 238, 0.84) !important;
+}
+
+/* 2026-12-22 監管官建議：手機版提示氣泡下移，避免蓋住店名列 */
+@media (max-width: 720px) {
+  .toast-container {
+    top: calc(var(--top-bar-h) + var(--demo-banner-h) + 64px);
+  }
+}
