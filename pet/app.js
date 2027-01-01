@@ -1,0 +1,680 @@
+(function () {
+  "use strict";
+
+  const SERVICES = [
+    {
+      id: "svc_dog_bath",
+      name: "小型犬洗澡（範例）",
+      durationMin: 60,
+      desc: "基礎溫水洗浴、吹整與日常清潔護理（示範項目，不標示價格）。",
+    },
+    {
+      id: "svc_dog_groom",
+      name: "小型犬大美容（範例）",
+      durationMin: 120,
+      desc: "洗澡吹整搭配全身造型修剪與細節整理（示範項目，不標示價格）。",
+    },
+    {
+      id: "svc_cat_bath",
+      name: "短毛貓洗澡（範例）",
+      durationMin: 75,
+      desc: "貓咪專屬溫和洗護與低噪舒緩吹整（示範項目，不標示價格）。",
+    },
+  ];
+
+  const ADDONS = [
+    { id: "addon_nail", name: "剪指甲（單項範例）", durationMin: 15 },
+    { id: "addon_ear", name: "清耳朵（單項範例）", durationMin: 15 },
+  ];
+
+  const STYLISTS = [
+    { id: "sty_any", name: "不指定美容師（系統自動安排）" },
+    { id: "sty_an", name: "小安（資深美容師）" },
+    { id: "sty_le", name: "阿樂（美容師）" },
+  ];
+
+  const DEMO_DATES = [
+    { date: "2027-01-03", weekday: "日", closed: false },
+    { date: "2027-01-04", weekday: "一", closed: true },
+    { date: "2027-01-05", weekday: "二", closed: false },
+    { date: "2027-01-06", weekday: "三", closed: false },
+    { date: "2027-01-07", weekday: "四", closed: false },
+    { date: "2027-01-08", weekday: "五", closed: false },
+  ];
+
+  const TIME_SLOTS = ["10:00", "11:30", "13:30", "15:00", "16:30", "18:00"];
+
+  const SPECIES_LABELS = { dog: "狗", cat: "貓" };
+  const COAT_LABELS = { short: "短毛", medium: "中長毛", long: "長毛" };
+  const GENDER_LABELS = { male: "公", female: "母", unknown: "不確定" };
+  const NEUTERED_LABELS = { yes: "已結紮", no: "未結紮", unknown: "不確定" };
+
+  function buildInitialPets() {
+    return [
+      {
+        id: "pet_demo_1",
+        name: "豆漿",
+        species: "dog",
+        breed: "貴賓",
+        coatLength: "long",
+        sizeWeight: "小型犬 4.5kg",
+        gender: "male",
+        neutered: "yes",
+        birthYm: "2020-08",
+        ageYears: 6,
+        allergies: "皮膚過敏",
+        temperament: "怕吹風機、剪指甲會緊張",
+        serviceNote: "吹整時請分段降風速",
+      },
+      {
+        id: "pet_demo_2",
+        name: "麻糬",
+        species: "cat",
+        breed: "美國短毛貓",
+        coatLength: "short",
+        sizeWeight: "3.8kg",
+        gender: "female",
+        neutered: "yes",
+        birthYm: "2018-05",
+        ageYears: 8,
+        allergies: "無特別過敏",
+        temperament: "陌生環境會先觀察，輕聲安撫即可",
+        serviceNote: "建議獨立安靜空間作業",
+      },
+    ];
+  }
+
+  function buildInitialBookings() {
+    return [
+      {
+        id: "bk_demo_1",
+        code: "DEMO-001",
+        serviceName: "短毛貓洗澡（範例）",
+        addonNames: [],
+        durationMin: 75,
+        stylistName: "小安（資深美容師）",
+        date: "2027-01-05",
+        weekday: "二",
+        startTime: "13:30",
+        customerName: "陳小姐（示範）",
+        customerPhone: "0900000001",
+        note: "貓咪容易緊張，先讓牠適應環境",
+        status: "confirmed",
+        pet: buildInitialPets()[1],
+      },
+    ];
+  }
+
+  let state = createFreshState();
+
+  function createFreshState() {
+    return {
+      tab: "book",
+      step: 1,
+      selectedServiceId: null,
+      selectedAddonIds: [],
+      selectedStylistId: "sty_any",
+      selectedDate: "2027-01-03",
+      selectedTime: null,
+      pets: buildInitialPets(),
+      bookings: buildInitialBookings(),
+      modalBookingId: null,
+    };
+  }
+
+  function $(id) {
+    return document.getElementById(id);
+  }
+
+  function escapeHtml(str) {
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function showAlert(msg, type) {
+    const el = $("globalAlert");
+    el.textContent = msg;
+    el.className = "alert " + (type === "error" ? "alert-error" : "alert-success");
+    el.classList.remove("hidden");
+  }
+
+  function clearAlert() {
+    $("globalAlert").classList.add("hidden");
+  }
+
+  function computePetAge(pet) {
+    if (!pet) return null;
+    if (pet.birthYm && /^\d{4}-(0[1-9]|1[0-2])$/.test(pet.birthYm)) {
+      const parts = pet.birthYm.split("-").map(Number);
+      const months = (2027 - parts[0]) * 12 + (1 - parts[1]);
+      return Math.max(0, Math.round((months / 12) * 10) / 10);
+    }
+    if (pet.ageYears !== null && pet.ageYears !== undefined && pet.ageYears !== "" && Number.isFinite(Number(pet.ageYears))) {
+      return Math.round(Number(pet.ageYears) * 10) / 10;
+    }
+    return null;
+  }
+
+  function getSeniorBadgeHtml(pet) {
+    const age = computePetAge(pet);
+    if (age === null) return "";
+    if (age > 7) return '<span class="pet-senior-badge pet-senior-red">高齡紅標（&gt;7歲）</span>';
+    if (age > 5) return '<span class="pet-senior-badge pet-senior-yellow">熟齡黃標（&gt;5歲）</span>';
+    return "";
+  }
+
+  function formatPetSummaryText(pet) {
+    if (!pet || !pet.name) return "";
+    const parts = [];
+    if (SPECIES_LABELS[pet.species]) parts.push(SPECIES_LABELS[pet.species]);
+    if (pet.breed) parts.push(pet.breed);
+    if (COAT_LABELS[pet.coatLength]) parts.push(COAT_LABELS[pet.coatLength]);
+    if (pet.sizeWeight) parts.push(pet.sizeWeight);
+    if (GENDER_LABELS[pet.gender]) parts.push("性別：" + GENDER_LABELS[pet.gender]);
+    if (NEUTERED_LABELS[pet.neutered]) parts.push("結紮：" + NEUTERED_LABELS[pet.neutered]);
+    const age = computePetAge(pet);
+    if (age !== null) parts.push(age + " 歲");
+    return pet.name + (parts.length ? "（" + parts.join("・") + "）" : "");
+  }
+
+  function switchTab(tabName) {
+    state.tab = tabName;
+    clearAlert();
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      const active = btn.dataset.tab === tabName;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-selected", active ? "true" : "false");
+    });
+    ["book", "my", "admin"].forEach((t) => {
+      $("tab-" + t).classList.toggle("hidden", t !== tabName);
+    });
+    if (tabName === "my") renderMyBookings();
+    if (tabName === "admin") renderAdminPreview();
+  }
+
+  function setStep(stepNum) {
+    state.step = stepNum;
+    clearAlert();
+    document.querySelectorAll(".step-item").forEach((li) => {
+      const n = Number(li.dataset.step);
+      li.classList.toggle("active", n === stepNum);
+      li.classList.toggle("done", n < stepNum);
+    });
+    [1, 2, 3, 4].forEach((n) => {
+      $("step" + n + "Card").classList.toggle("hidden", n !== stepNum);
+    });
+    if (stepNum === 2) renderStep2();
+    if (stepNum === 3) renderStep3();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function renderStep1() {
+    const mainWrap = $("mainServiceList");
+    mainWrap.innerHTML = SERVICES.map((svc) => {
+      const sel = state.selectedServiceId === svc.id;
+      return (
+        '<button type="button" class="service-card' + (sel ? " selected" : "") + '" data-service-id="' + escapeHtml(svc.id) + '">' +
+          '<div class="service-card-top">' +
+            '<span class="service-name">' + escapeHtml(svc.name) + "</span>" +
+            '<span class="service-dur">約 ' + svc.durationMin + " 分鐘</span>" +
+          "</div>" +
+          '<p class="service-desc">' + escapeHtml(svc.desc) + "</p>" +
+        "</button>"
+      );
+    }).join("");
+
+    mainWrap.querySelectorAll(".service-card").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.selectedServiceId = btn.dataset.serviceId;
+        renderStep1();
+      });
+    });
+
+    const addonWrap = $("addonServiceList");
+    addonWrap.innerHTML = ADDONS.map((ad) => {
+      const checked = state.selectedAddonIds.includes(ad.id);
+      return (
+        '<label class="addon-row">' +
+          '<span class="addon-left">' +
+            '<input type="checkbox" data-addon-id="' + escapeHtml(ad.id) + '"' + (checked ? " checked" : "") + " />" +
+            "<span>" + escapeHtml(ad.name) + "</span>" +
+          "</span>" +
+          '<span class="service-dur">+' + ad.durationMin + " 分鐘</span>" +
+        "</label>"
+      );
+    }).join("");
+
+    addonWrap.querySelectorAll("input[type=checkbox]").forEach((cb) => {
+      cb.addEventListener("change", () => {
+        const id = cb.dataset.addonId;
+        if (cb.checked) {
+          if (!state.selectedAddonIds.includes(id)) state.selectedAddonIds.push(id);
+        } else {
+          state.selectedAddonIds = state.selectedAddonIds.filter((x) => x !== id);
+        }
+        updateStep1Summary();
+      });
+    });
+
+    updateStep1Summary();
+  }
+
+  function getSelectedServiceBundle() {
+    const svc = SERVICES.find((s) => s.id === state.selectedServiceId) || null;
+    const addons = ADDONS.filter((a) => state.selectedAddonIds.includes(a.id));
+    const totalMin = (svc ? svc.durationMin : 0) + addons.reduce((acc, a) => acc + a.durationMin, 0);
+    return { svc, addons, totalMin };
+  }
+
+  function updateStep1Summary() {
+    const { svc, addons, totalMin } = getSelectedServiceBundle();
+    const summaryEl = $("step1Summary");
+    const nextBtn = $("toStep2Btn");
+    if (!svc) {
+      summaryEl.textContent = "尚未選擇主要服務";
+      nextBtn.disabled = true;
+      return;
+    }
+    const addonTxt = addons.length ? " ＋ 加購：" + addons.map((a) => a.name).join("、") : "";
+    summaryEl.textContent = "已選：" + svc.name + addonTxt + "（預計約 " + totalMin + " 分鐘）";
+    nextBtn.disabled = false;
+  }
+
+  function renderStep2() {
+    const stySel = $("stylistSelect");
+    stySel.innerHTML = STYLISTS.map((st) =>
+      '<option value="' + escapeHtml(st.id) + '"' + (st.id === state.selectedStylistId ? " selected" : "") + ">" + escapeHtml(st.name) + "</option>"
+    ).join("");
+
+    const pillWrap = $("datePillList");
+    pillWrap.innerHTML = DEMO_DATES.map((d) => {
+      const sel = !d.closed && state.selectedDate === d.date;
+      const cls = "date-pill" + (d.closed ? " closed" : sel ? " selected" : "");
+      return (
+        '<button type="button" class="' + cls + '" data-date="' + escapeHtml(d.date) + '"' + (d.closed ? " disabled" : "") + ">" +
+          "<span>" + escapeHtml(d.date.slice(5)) + "（" + escapeHtml(d.weekday) + "）</span>" +
+          '<span class="pill-tag ' + (d.closed ? "pill-tag-closed" : "pill-tag-open") + '">' + (d.closed ? "公休" : "可約") + "</span>" +
+        "</button>"
+      );
+    }).join("");
+
+    pillWrap.querySelectorAll(".date-pill:not(:disabled)").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.selectedDate = btn.dataset.date;
+        state.selectedTime = null;
+        renderStep2();
+      });
+    });
+
+    const bookedTimes = state.bookings
+      .filter((b) => b.status === "confirmed" && b.date === state.selectedDate)
+      .map((b) => b.startTime);
+
+    const slotWrap = $("slotGrid");
+    slotWrap.innerHTML = TIME_SLOTS.map((t) => {
+      const taken = bookedTimes.includes(t);
+      const sel = !taken && state.selectedTime === t;
+      return (
+        '<button type="button" class="slot-btn' + (sel ? " selected" : "") + '" data-time="' + escapeHtml(t) + '"' + (taken ? " disabled" : "") + ">" +
+          escapeHtml(t) + (taken ? "（已約）" : "") +
+        "</button>"
+      );
+    }).join("");
+
+    slotWrap.querySelectorAll(".slot-btn:not(:disabled)").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.selectedTime = btn.dataset.time;
+        renderStep2();
+      });
+    });
+
+    $("toStep3Btn").disabled = !state.selectedTime;
+  }
+
+  function renderStep3() {
+    const { svc, addons, totalMin } = getSelectedServiceBundle();
+    const sty = STYLISTS.find((s) => s.id === state.selectedStylistId) || STYLISTS[0];
+    const dateObj = DEMO_DATES.find((d) => d.date === state.selectedDate);
+    const addonTxt = addons.length ? "（含加購：" + addons.map((a) => a.name).join("、") + "）" : "";
+    $("step3Recap").textContent =
+      "已選服務：" + (svc ? svc.name : "") + addonTxt + "｜預計約 " + totalMin + " 分鐘｜" +
+      "時間：" + state.selectedDate + "（週" + (dateObj ? dateObj.weekday : "") + "）" + state.selectedTime + "｜" +
+      "美容師：" + sty.name;
+
+    const petSel = $("petSelectInput");
+    const prevVal = petSel.value;
+    petSel.innerHTML =
+      '<option value="">不指定／新增毛孩</option>' +
+      state.pets.map((p) => '<option value="' + escapeHtml(p.id) + '">' + escapeHtml(formatPetSummaryText(p)) + "</option>").join("");
+    if (prevVal && state.pets.some((p) => p.id === prevVal)) {
+      petSel.value = prevVal;
+    }
+    syncNewPetVisibility();
+  }
+
+  function syncNewPetVisibility() {
+    const hasExisting = Boolean($("petSelectInput").value);
+    $("newPetFields").classList.toggle("hidden", hasExisting);
+    $("newPetNoteField").classList.toggle("hidden", hasExisting);
+  }
+
+  function handleBookingSubmit(ev) {
+    ev.preventDefault();
+    clearAlert();
+
+    const customerName = $("customerNameInput").value.trim();
+    const customerPhone = $("customerPhoneInput").value.trim();
+    if (!customerName) {
+      showAlert("請填寫您的稱呼（必填）。", "error");
+      $("customerNameInput").focus();
+      return;
+    }
+    if (!/^09\d{8}$/.test(customerPhone)) {
+      showAlert("請填寫正確的 10 碼手機號碼（09 開頭）。", "error");
+      $("customerPhoneInput").focus();
+      return;
+    }
+    if (!$("privacyAgreeCheckbox").checked) {
+      showAlert("請先勾選同意個人資料蒐集告知（示範流程）。", "error");
+      $("privacyAgreeCheckbox").focus();
+      return;
+    }
+
+    let chosenPet = null;
+    const pickedPetId = $("petSelectInput").value;
+    if (pickedPetId) {
+      chosenPet = state.pets.find((p) => p.id === pickedPetId) || null;
+    } else {
+      const pName = $("newPetNameInput").value.trim();
+      if (pName) {
+        chosenPet = {
+          id: "pet_demo_" + (state.pets.length + 1),
+          name: pName.slice(0, 40),
+          species: $("newPetSpeciesInput").value,
+          breed: $("newPetBreedInput").value.trim().slice(0, 40),
+          coatLength: $("newPetCoatLengthInput").value,
+          sizeWeight: $("newPetSizeWeightInput").value.trim().slice(0, 40),
+          gender: $("newPetGenderInput").value,
+          neutered: $("newPetNeuteredInput").value,
+          birthYm: $("newPetBirthYmInput").value || null,
+          ageYears: $("newPetAgeYearsInput").value !== "" ? Number($("newPetAgeYearsInput").value) : null,
+          allergies: $("newPetAllergiesInput").value.trim().slice(0, 200),
+          temperament: $("newPetTemperamentInput").value.trim().slice(0, 200),
+          serviceNote: $("newPetServiceNoteInput").value.trim().slice(0, 200),
+        };
+        state.pets.push(chosenPet);
+      }
+    }
+
+    const { svc, addons, totalMin } = getSelectedServiceBundle();
+    const sty = STYLISTS.find((s) => s.id === state.selectedStylistId) || STYLISTS[0];
+    const dateObj = DEMO_DATES.find((d) => d.date === state.selectedDate);
+    const code = "DEMO-" + String(state.bookings.length + 1).padStart(3, "0");
+
+    const newBk = {
+      id: "bk_" + Date.now(),
+      code: code,
+      serviceName: svc.name,
+      addonNames: addons.map((a) => a.name),
+      durationMin: totalMin,
+      stylistName: sty.name,
+      date: state.selectedDate,
+      weekday: dateObj ? dateObj.weekday : "",
+      startTime: state.selectedTime,
+      customerName: customerName,
+      customerPhone: customerPhone,
+      note: $("bookingNoteInput").value.trim().slice(0, 200),
+      status: "confirmed",
+      pet: chosenPet,
+    };
+
+    state.bookings.unshift(newBk);
+    updateMyCountBadge();
+    renderStep4(newBk);
+    setStep(4);
+  }
+
+  function renderStep4(bk) {
+    const rows = [
+      ["示範單號", bk.code],
+      ["服務項目", bk.serviceName + (bk.addonNames.length ? "（加購：" + bk.addonNames.join("、") + "）" : "") + "（約 " + bk.durationMin + " 分鐘）"],
+      ["預約時間", bk.date + "（週" + bk.weekday + "）" + bk.startTime],
+      ["店家／美容師", "毛孩日和・寵物美容 · " + bk.stylistName],
+      ["聯絡人與電話", bk.customerName + " · " + bk.customerPhone],
+    ];
+    if (bk.pet && bk.pet.name) {
+      rows.push(["毛孩資料卡", formatPetSummaryText(bk.pet)]);
+      if (bk.pet.allergies) rows.push(["過敏／病史", bk.pet.allergies]);
+      if (bk.pet.temperament) rows.push(["個性與注意事項", bk.pet.temperament]);
+    } else {
+      rows.push(["毛孩資料卡", "未填寫（全部選填，不填也可完成預約）"]);
+    }
+    if (bk.note) rows.push(["備註需求", bk.note]);
+
+    $("bookingConfirmSummary").innerHTML = rows.map((r) =>
+      '<div class="confirm-row"><span class="confirm-label">' + escapeHtml(r[0]) + '</span><span class="confirm-val">' + escapeHtml(r[1]) + "</span></div>"
+    ).join("");
+  }
+
+  function updateMyCountBadge() {
+    const activeCount = state.bookings.filter((b) => b.status === "confirmed").length;
+    $("myBookingCount").textContent = String(activeCount);
+  }
+
+  function renderBookingCardHtml(bk, isAdmin) {
+    const active = bk.status === "confirmed";
+    const statusText = active ? "已預約" : "已取消";
+    const petHtml = bk.pet && bk.pet.name
+      ? '<p class="item-meta">🐾 毛孩：' + escapeHtml(formatPetSummaryText(bk.pet)) + (isAdmin ? getSeniorBadgeHtml(bk.pet) : "") + "</p>" +
+        (bk.pet.allergies ? '<p class="item-meta">過敏／病史：' + escapeHtml(bk.pet.allergies) + "</p>" : "") +
+        (bk.pet.temperament ? '<p class="item-meta">個性與注意事項：' + escapeHtml(bk.pet.temperament) + "</p>" : "")
+      : '<p class="item-meta">毛孩資料卡：未填寫</p>';
+
+    return (
+      '<article class="item-card">' +
+        '<div class="item-header">' +
+          '<h3 class="item-title">' + escapeHtml(bk.serviceName) + "</h3>" +
+          '<span class="badge ' + (active ? "badge-confirmed" : "badge-cancelled") + '">' + statusText + "</span>" +
+        "</div>" +
+        '<p class="item-meta">時間：' + escapeHtml(bk.date) + "（週" + escapeHtml(bk.weekday) + "）" + escapeHtml(bk.startTime) + "（約 " + bk.durationMin + " 分鐘）</p>" +
+        '<p class="item-meta">美容師：' + escapeHtml(bk.stylistName) + (isAdmin ? "｜飼主：" + escapeHtml(bk.customerName) + "（" + escapeHtml(bk.customerPhone) + "）" : "") + "</p>" +
+        petHtml +
+        '<div class="btn-row" style="margin-top: 10px;">' +
+          '<button type="button" class="btn btn-outline btn-sm btn-detail" data-id="' + escapeHtml(bk.id) + '">檢視詳情</button>' +
+          (active
+            ? '<button type="button" class="btn btn-secondary btn-sm btn-reschedule" data-id="' + escapeHtml(bk.id) + '">改期</button>' +
+              '<button type="button" class="btn btn-danger-outline btn-sm btn-cancel" data-id="' + escapeHtml(bk.id) + '">取消預約</button>'
+            : "") +
+        "</div>" +
+      "</article>"
+    );
+  }
+
+  function bindBookingCardActions(container) {
+    container.querySelectorAll(".btn-detail").forEach((btn) => {
+      btn.addEventListener("click", () => openDetailModal(btn.dataset.id));
+    });
+    container.querySelectorAll(".btn-reschedule").forEach((btn) => {
+      btn.addEventListener("click", () => openRescheduleModal(btn.dataset.id));
+    });
+    container.querySelectorAll(".btn-cancel").forEach((btn) => {
+      btn.addEventListener("click", () => openCancelModal(btn.dataset.id));
+    });
+  }
+
+  function renderMyBookings() {
+    const active = state.bookings.filter((b) => b.status === "confirmed");
+    const cancelled = state.bookings.filter((b) => b.status !== "confirmed");
+
+    const activeEl = $("myActiveList");
+    activeEl.innerHTML = active.length
+      ? active.map((b) => renderBookingCardHtml(b, false)).join("")
+      : '<p class="card-desc">目前沒有進行中的示範預約，請切換到「線上預約」體驗。</p>';
+    bindBookingCardActions(activeEl);
+
+    const wrap = $("myCancelledWrap");
+    $("myCancelledCount").textContent = String(cancelled.length);
+    wrap.classList.toggle("hidden", cancelled.length === 0);
+    const cancelEl = $("myCancelledList");
+    cancelEl.innerHTML = cancelled.map((b) => renderBookingCardHtml(b, false)).join("");
+    bindBookingCardActions(cancelEl);
+  }
+
+  function renderAdminPreview() {
+    const active = state.bookings.filter((b) => b.status === "confirmed");
+    const cancelled = state.bookings.filter((b) => b.status !== "confirmed");
+
+    const activeEl = $("adminBookingList");
+    activeEl.innerHTML = active.length
+      ? active.map((b) => renderBookingCardHtml(b, true)).join("")
+      : '<p class="card-desc">目前沒有進行中的示範預約。</p>';
+    bindBookingCardActions(activeEl);
+
+    const wrap = $("adminCancelledWrap");
+    $("adminCancelledCount").textContent = String(cancelled.length);
+    wrap.classList.toggle("hidden", cancelled.length === 0);
+    const cancelEl = $("adminCancelledList");
+    cancelEl.innerHTML = cancelled.map((b) => renderBookingCardHtml(b, true)).join("");
+    bindBookingCardActions(cancelEl);
+  }
+
+  function openModal(id) {
+    $(id).classList.remove("hidden");
+  }
+
+  function closeModal(id) {
+    $(id).classList.add("hidden");
+  }
+
+  function openDetailModal(bookingId) {
+    const bk = state.bookings.find((b) => b.id === bookingId);
+    if (!bk) return;
+    const rows = [
+      ["示範單號", bk.code],
+      ["狀態", bk.status === "confirmed" ? "已預約" : "已取消"],
+      ["服務項目", bk.serviceName + (bk.addonNames.length ? "（加購：" + bk.addonNames.join("、") + "）" : "")],
+      ["預計時長", "約 " + bk.durationMin + " 分鐘"],
+      ["預約時間", bk.date + "（週" + bk.weekday + "）" + bk.startTime],
+      ["美容師", bk.stylistName],
+      ["飼主稱呼", bk.customerName],
+      ["聯絡手機", bk.customerPhone],
+    ];
+    if (bk.pet && bk.pet.name) {
+      rows.push(["毛孩名稱", bk.pet.name]);
+      rows.push(["犬貓", SPECIES_LABELS[bk.pet.species] || "未填"]);
+      rows.push(["品種", bk.pet.breed || "未填"]);
+      rows.push(["毛長", COAT_LABELS[bk.pet.coatLength] || "未填"]);
+      rows.push(["體型／體重", bk.pet.sizeWeight || "未填"]);
+      rows.push(["性別", GENDER_LABELS[bk.pet.gender] || "未填"]);
+      rows.push(["是否結紮", NEUTERED_LABELS[bk.pet.neutered] || "未填"]);
+      const age = computePetAge(bk.pet);
+      rows.push(["年齡", age !== null ? age + " 歲" : "未填"]);
+      rows.push(["過敏／病史", bk.pet.allergies || "未填"]);
+      rows.push(["個性與注意事項", bk.pet.temperament || "未填"]);
+      rows.push(["毛孩服務備註", bk.pet.serviceNote || "未填"]);
+    }
+    if (bk.note) rows.push(["備註需求", bk.note]);
+
+    $("detailModalBody").innerHTML =
+      '<div class="confirm-summary">' +
+      rows.map((r) => '<div class="confirm-row"><span class="confirm-label">' + escapeHtml(r[0]) + '</span><span class="confirm-val">' + escapeHtml(r[1]) + "</span></div>").join("") +
+      "</div>" +
+      '<p class="field-hint" style="margin-top: 10px;">線上填寫僅供預約溝通，不取代店內紙本或當面簽名確認之服務紀錄。</p>';
+    openModal("detailModal");
+  }
+
+  function openRescheduleModal(bookingId) {
+    const bk = state.bookings.find((b) => b.id === bookingId);
+    if (!bk) return;
+    state.modalBookingId = bookingId;
+    $("rescheduleTargetText").textContent = "目前預約：" + bk.serviceName + "｜" + bk.date + " " + bk.startTime;
+    const openDates = DEMO_DATES.filter((d) => !d.closed);
+    $("rescheduleDateSelect").innerHTML = openDates.map((d) =>
+      '<option value="' + escapeHtml(d.date) + '"' + (d.date === bk.date ? " selected" : "") + ">" + escapeHtml(d.date + "（週" + d.weekday + "）") + "</option>"
+    ).join("");
+    $("rescheduleTimeSelect").innerHTML = TIME_SLOTS.map((t) =>
+      '<option value="' + escapeHtml(t) + '"' + (t === bk.startTime ? " selected" : "") + ">" + escapeHtml(t) + "</option>"
+    ).join("");
+    openModal("rescheduleModal");
+  }
+
+  function openCancelModal(bookingId) {
+    const bk = state.bookings.find((b) => b.id === bookingId);
+    if (!bk) return;
+    state.modalBookingId = bookingId;
+    $("cancelTargetText").textContent = bk.serviceName + "｜" + bk.date + "（週" + bk.weekday + "）" + bk.startTime + "｜美容師：" + bk.stylistName;
+    openModal("cancelModal");
+  }
+
+  function resetAllDemo() {
+    state = createFreshState();
+    $("bookingForm").reset();
+    updateMyCountBadge();
+    renderStep1();
+    setStep(1);
+    switchTab("book");
+    showAlert("已還原為初始示範假資料。", "success");
+  }
+
+  function init() {
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+    document.querySelectorAll("[data-close-modal]").forEach((btn) => {
+      btn.addEventListener("click", () => closeModal(btn.dataset.closeModal));
+    });
+    $("stylistSelect").addEventListener("change", (e) => {
+      state.selectedStylistId = e.target.value;
+    });
+    $("toStep2Btn").addEventListener("click", () => setStep(2));
+    $("backToStep1Btn").addEventListener("click", () => setStep(1));
+    $("toStep3Btn").addEventListener("click", () => setStep(3));
+    $("backToStep2Btn").addEventListener("click", () => setStep(2));
+    $("petSelectInput").addEventListener("change", syncNewPetVisibility);
+    $("bookingForm").addEventListener("submit", handleBookingSubmit);
+    $("goMyBookingsBtn").addEventListener("click", () => switchTab("my"));
+    $("bookAnotherBtn").addEventListener("click", () => {
+      state.selectedServiceId = null;
+      state.selectedAddonIds = [];
+      state.selectedTime = null;
+      $("bookingForm").reset();
+      renderStep1();
+      setStep(1);
+    });
+    $("resetDemoBtn").addEventListener("click", resetAllDemo);
+
+    $("confirmRescheduleBtn").addEventListener("click", () => {
+      const bk = state.bookings.find((b) => b.id === state.modalBookingId);
+      if (bk) {
+        const newDate = $("rescheduleDateSelect").value;
+        const dateObj = DEMO_DATES.find((d) => d.date === newDate);
+        bk.date = newDate;
+        bk.weekday = dateObj ? dateObj.weekday : bk.weekday;
+        bk.startTime = $("rescheduleTimeSelect").value;
+      }
+      closeModal("rescheduleModal");
+      if (state.tab === "my") renderMyBookings();
+      if (state.tab === "admin") renderAdminPreview();
+      showAlert("已完成示範改期。", "success");
+    });
+
+    $("confirmCancelBtn").addEventListener("click", () => {
+      const bk = state.bookings.find((b) => b.id === state.modalBookingId);
+      if (bk) bk.status = "cancelled";
+      closeModal("cancelModal");
+      updateMyCountBadge();
+      if (state.tab === "my") renderMyBookings();
+      if (state.tab === "admin") renderAdminPreview();
+      showAlert("已取消該筆示範預約並移入折疊區。", "success");
+    });
+
+    updateMyCountBadge();
+    renderStep1();
+  }
+
+  init();
+})();
