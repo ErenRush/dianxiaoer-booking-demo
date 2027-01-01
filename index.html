@@ -2,6 +2,7 @@
 <html lang="zh-Hant-TW" data-theme="rose">
 <head>
   <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; img-src 'self' data:; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; base-uri 'none'; form-action 'none'" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>店小二預約通｜沐光沙龍・左營概念店 互動示範</title>
   <meta name="description" content="店小二數位｜店小二預約通（官方 LINE 顧客預約＋我的預約＋老闆極簡後台）雙視角互動示範程式。" />
@@ -9,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=20261222align" />
+  <link rel="stylesheet" href="css/style.css?v=20270102b" />
 </head>
 <body>
   <!-- 頂部固定切換列 -->
@@ -96,11 +97,11 @@
         <div class="theme-picker-card" aria-label="切換品牌主題色系">
           <div class="theme-picker-title">切換主題色系（10 秒品牌預覽）</div>
           <div class="theme-swatches" id="theme-swatches-desktop">
-            <button type="button" class="theme-swatch is-active" data-set-theme="rose" title="柔霧乾燥玫瑰（美甲／沙龍）"><span class="swatch-dot" style="background:#7D3C52"></span>柔霧玫瑰</button>
-            <button type="button" class="theme-swatch" data-set-theme="emerald" title="質感墨綠暖金（商務顧問）"><span class="swatch-dot" style="background:#103D33"></span>墨綠暖金</button>
-            <button type="button" class="theme-swatch" data-set-theme="cream" title="奶油奶茶極簡（韓系美容）"><span class="swatch-dot" style="background:#6B4F3B"></span>奶油奶茶</button>
-            <button type="button" class="theme-swatch" data-set-theme="apricot" title="暖陽杏橘活力（寵物／烘焙）"><span class="swatch-dot" style="background:#9A4A1C"></span>暖陽杏橘</button>
-            <button type="button" class="theme-swatch" data-set-theme="roast" title="深焙木質（餐飲／理髮）"><span class="swatch-dot" style="background:#3D2B1F"></span>深焙木質</button>
+            <button type="button" class="theme-swatch is-active" data-set-theme="rose" title="柔霧乾燥玫瑰（美甲／沙龍）"><span class="swatch-dot swatch-rose"></span>柔霧玫瑰</button>
+            <button type="button" class="theme-swatch" data-set-theme="emerald" title="質感墨綠暖金（商務顧問）"><span class="swatch-dot swatch-emerald"></span>墨綠暖金</button>
+            <button type="button" class="theme-swatch" data-set-theme="cream" title="奶油奶茶極簡（韓系美容）"><span class="swatch-dot swatch-cream"></span>奶油奶茶</button>
+            <button type="button" class="theme-swatch" data-set-theme="apricot" title="暖陽杏橘活力（寵物／烘焙）"><span class="swatch-dot swatch-apricot"></span>暖陽杏橘</button>
+            <button type="button" class="theme-swatch" data-set-theme="roast" title="深焙木質（理髮）"><span class="swatch-dot swatch-roast"></span>深焙木質</button>
           </div>
         </div>
         <a href="https://liff.line.me/2013363241-aDV6SUxA" target="_blank" rel="noopener noreferrer" id="desktop-consult-link" class="hint-pricing hint-cta-link">
@@ -132,7 +133,7 @@
             <div class="liff-header-left">
               <img src="assets/salon-logo.svg" alt="沐光沙龍" class="liff-avatar" width="30" height="30" />
               <div class="liff-title-wrap">
-                <div class="liff-title">沐光沙龍・左營概念店 <span class="line-verify-badge" title="LINE 官方帳號認證">✓</span></div>
+                <div class="liff-title">沐光沙龍・左營概念店</div>
                 <div class="liff-subtitle" id="liff-status-sub">官方 LINE 預約中心・示範模式</div>
               </div>
             </div>
@@ -196,6 +197,13 @@
       <div class="phone-home-indicator" aria-hidden="true"></div>
     </section>
   </main>
+  <section class="demo-privacy-notice" aria-labelledby="demo-privacy-title">
+    <h2 id="demo-privacy-title">個人資料告知與刪除說明</h2>
+    <p>本頁是互動示範。您輸入的稱呼、手機與備註，以及預約、改期、取消、公休與貴賓標籤等操作，會保存在這個瀏覽器的 localStorage，鍵名是 dianxiaoer_booking_demo_v3。在這個瀏覽器送出的預約編號，會另外保存在 dianxiaoer_my_booking_ids_v3，用來顯示「我的預約」。本頁不使用 sessionStorage。</p>
+    <p>這些資料沒有設定到期時間，關閉或重新整理頁面後仍會保留，直到按下「清除示範資料」，或由瀏覽器清除網站資料。示範模式不會把這些資料送到正式系統。</p>
+    <p>按下「清除示範資料」會刪除上述兩個鍵。刪除後，畫面改回初始示範內容，但不會立刻把資料寫回瀏覽器。之後若再新增或修改預約，系統會重新寫入 dianxiaoer_booking_demo_v3。若在清除後重新整理，而鍵仍不存在，頁面會重新建立初始示範資料，並再次寫入 dianxiaoer_booking_demo_v3。</p>
+    <button type="button" id="btn-clear-demo-storage" class="btn btn-outline">清除示範資料</button>
+  </section>
   <footer class="powered-by-footer">
     <div class="footer-own-cta">
       <p class="footer-own-title">想為自己的店打造同款 LINE 預約系統？</p>
@@ -229,9 +237,9 @@
   <!-- 輕量提示氣泡（固定於頂列下方，絕不遮擋內容或底部導覽列） -->
   <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
 
-  <script src="js/config.js?v=20261222align"></script>
-  <script src="js/liff-bridge.js?v=20261222align"></script>
-  <script src="js/api-client.js?v=20261222align"></script>
-  <script src="js/app.js?v=20261222align"></script>
+  <script src="js/config.js?v=20270102b"></script>
+  <script src="js/liff-bridge.js?v=20270102b"></script>
+  <script src="js/api-client.js?v=20270102b"></script>
+  <script src="js/app.js?v=20270102b"></script>
 </body>
 </html>

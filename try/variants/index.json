@@ -4,6 +4,7 @@
   "variants": [
     {
       "id": "pet",
+      "status": "published",
       "label": "寵物美容",
       "description": "洗澡、美容",
       "category": "寵物",

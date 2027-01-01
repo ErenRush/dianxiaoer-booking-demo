@@ -44,7 +44,7 @@
         code: booking.code,
         serviceName: booking.serviceName,
         addonNames: (booking.addonNames || []).slice(),
-        durationMin: booking.durationMin,
+        durationMin: safeDuration(booking.durationMin, 60),
         stylistName: booking.stylistName,
         date: day.date,
         weekday: day.weekday,
@@ -79,6 +79,21 @@
 
   function $(id) {
     return document.getElementById(id);
+  }
+
+  function safeDuration(value, fallback) {
+    const n = typeof value === "number" ? value : Number(value);
+    if (Number.isInteger(n) && n > 0 && n <= 24 * 60) return n;
+    return fallback;
+  }
+
+
+  function keepPhrases(value) {
+    return escapeHtml(value)
+      .replace(/（單項範例）/g, '<span class="nowrap-phrase">（單項範例）</span>')
+      .replace(/（範例）/g, '<span class="nowrap-phrase">（範例）</span>')
+      .replace(/分鐘）/g, '<span class="nowrap-phrase">分鐘）</span>')
+      .replace(/([^<>]+?)(<span class="nowrap-phrase">（(?:單項)?範例）<\/span>)/g, '<span class="nowrap-phrase">$1</span>$2');
   }
 
   function escapeHtml(str) {
@@ -175,8 +190,8 @@
       return (
         '<button type="button" class="service-card' + (sel ? " selected" : "") + '" data-service-id="' + escapeHtml(svc.id) + '">' +
           '<div class="service-card-top">' +
-            '<span class="service-name">' + escapeHtml(svc.name) + "</span>" +
-            '<span class="service-dur">約 ' + svc.durationMin + " 分鐘</span>" +
+            '<span class="service-name">' + keepPhrases(svc.name) + "</span>" +
+            '<span class="service-dur">約 ' + escapeHtml(safeDuration(svc.durationMin, 60)) + " 分鐘</span>" +
           "</div>" +
           '<p class="service-desc">' + escapeHtml(svc.desc) + "</p>" +
         "</button>"
@@ -197,9 +212,9 @@
         '<label class="addon-row">' +
           '<span class="addon-left">' +
             '<input type="checkbox" data-addon-id="' + escapeHtml(ad.id) + '"' + (checked ? " checked" : "") + " />" +
-            "<span>" + escapeHtml(ad.name) + "</span>" +
+            "<span>" + keepPhrases(ad.name) + "</span>" +
           "</span>" +
-          '<span class="service-dur">+' + ad.durationMin + " 分鐘</span>" +
+          '<span class="service-dur">+' + escapeHtml(safeDuration(ad.durationMin, 15)) + " 分鐘</span>" +
         "</label>"
       );
     }).join("");
@@ -222,7 +237,7 @@
   function getSelectedServiceBundle() {
     const svc = SERVICES.find((s) => s.id === state.selectedServiceId) || null;
     const addons = ADDONS.filter((a) => state.selectedAddonIds.includes(a.id));
-    const totalMin = (svc ? svc.durationMin : 0) + addons.reduce((acc, a) => acc + a.durationMin, 0);
+    const totalMin = (svc ? safeDuration(svc.durationMin, 60) : 0) + addons.reduce((acc, a) => acc + safeDuration(a.durationMin, 15), 0);
     return { svc, addons, totalMin };
   }
 
@@ -309,7 +324,7 @@
       "<dt>服務項目</dt><dd>" + escapeHtml(svc ? svc.name : "") + "</dd>" +
       (addons.length ? "<dt>加購項目</dt><dd>" + escapeHtml(addons.map((a) => a.name).join("、")) + "</dd>" : "") +
       "<dt>服務人員</dt><dd>" + escapeHtml(stylistLabel) + "</dd>" +
-      "<dt>預約時間</dt><dd>" + escapeHtml(state.selectedDate) + " " + escapeHtml(state.selectedTime) + "（總計約 " + totalMin + " 分鐘）</dd>";
+      "<dt>預約時間</dt><dd>" + escapeHtml(state.selectedDate) + " " + escapeHtml(state.selectedTime) + keepPhrases("（總計約 " + safeDuration(totalMin, 60) + " 分鐘）") + "</dd>";
 
     const petSel = $("petSelectInput");
     const prevVal = petSel.value;
@@ -397,9 +412,9 @@
     clearAlert();
     hideQuickFillConfirm();
     const agreed = $("privacyAgreeCheckbox").checked;
-    $("quickFillStatus").textContent = agreed
+    $("quickFillStatus").innerHTML = agreed
       ? "已填入示範資料。"
-      : "已填入示範資料，請閱讀個人資料告知後，自行勾選同意。";
+      : '已填入示範資料，請閱讀個人資料告知後，自行勾選<span class="nowrap-phrase">同意。</span>';
   }
 
   function handleBookingSubmit(ev) {
@@ -590,7 +605,7 @@
           '<h3 class="item-title">' + escapeHtml(bk.serviceName) + "</h3>" +
           '<span class="badge ' + (active ? "badge-confirmed" : "badge-cancelled") + '">' + statusText + "</span>" +
         "</div>" +
-        '<p class="item-meta">時間：' + escapeHtml(formatDateWithWeekday(bk.date)) + " " + escapeHtml(bk.startTime) + "（約 " + bk.durationMin + " 分鐘）</p>" +
+        '<p class="item-meta">時間：' + escapeHtml(formatDateWithWeekday(bk.date)) + " " + escapeHtml(bk.startTime) + keepPhrases("（約 " + safeDuration(bk.durationMin, 60) + " 分鐘）") + "</p>" +
         '<p class="item-meta">' + (isAdmin ? "服務人員：" : "美容師：") + escapeHtml(bk.stylistName) + (isAdmin ? "｜飼主：" + escapeHtml(bk.customerName) + "（" + escapeHtml(displayPhone(bk)) + "）" : "") + "</p>" +
         petHtml +
         '<div class="btn-row mt-10">' +
@@ -909,24 +924,68 @@
 
 
   const LOAD_ERROR = "示範資料暫時無法載入，請重新整理再試";
+  let savedMainHtml = null;
+
+  function setDemoControlsEnabled(enabled) {
+    ["resetDemoBtn"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.disabled = !enabled;
+      el.hidden = !enabled;
+    });
+    document.querySelectorAll('.tab-btn[data-tab="my"], .tab-btn[data-tab="admin"]').forEach((el) => {
+      el.disabled = !enabled;
+      el.hidden = !enabled;
+    });
+  }
+
+  function showLoading() {
+    const main = document.querySelector("main");
+    if (!main) return;
+    if (savedMainHtml === null) savedMainHtml = main.innerHTML;
+    main.textContent = "";
+    const p = document.createElement("p");
+    p.className = "card";
+    p.id = "demoLoadingNotice";
+    p.setAttribute("role", "status");
+    p.textContent = "示範資料載入中…";
+    main.appendChild(p);
+    setDemoControlsEnabled(false);
+  }
 
   function showLoadError() {
     const main = document.querySelector("main");
     if (!main) return;
     main.textContent = "";
+    const box = document.createElement("div");
+    box.className = "card";
+    box.setAttribute("role", "alert");
     const p = document.createElement("p");
-    p.className = "card";
-    p.setAttribute("role", "alert");
     p.textContent = LOAD_ERROR;
-    main.appendChild(p);
+    const button = document.createElement("button");
+    button.type = "button";
+    button.id = "reloadDemoBtn";
+    button.className = "btn btn-primary reload-demo-btn";
+    button.textContent = "重新載入";
+    button.addEventListener("click", () => window.location.reload());
+    box.appendChild(p);
+    box.appendChild(button);
+    main.appendChild(box);
+    setDemoControlsEnabled(false);
   }
 
   async function readJson(url) {
-    const response = await fetch(url, { credentials: "omit", mode: "same-origin", cache: "no-cache" });
-    if (!response.ok) throw new Error("HTTP " + response.status);
-    const text = await response.text();
-    if (text.length > 200000) throw new Error("資料檔過大");
-    return JSON.parse(text);
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 10000);
+    try {
+      const response = await fetch(url, { credentials: "omit", mode: "same-origin", cache: "no-cache", signal: controller.signal });
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      const text = await response.text();
+      if (text.length > 200000) throw new Error("資料檔過大");
+      return JSON.parse(text);
+    } finally {
+      clearTimeout(timer);
+    }
   }
 
   function applyVariant(data) {
@@ -954,7 +1013,7 @@
   }
 
   function renderSwitcher(index, currentId) {
-    const published = (index.variants || []).filter((item) => item && item.id);
+    const published = (index.variants || []).filter((item) => item && item.id && item.status === "published");
     if (published.length < 2) return;
     const banner = document.querySelector(".demo-banner");
     const bar = document.createElement("div");
@@ -1024,9 +1083,10 @@
   }
 
   async function boot() {
+    showLoading();
     try {
       const index = await readJson("./variants/index.json");
-      const published = Array.isArray(index.variants) ? index.variants.filter((item) => item && typeof item.id === "string") : [];
+      const published = Array.isArray(index.variants) ? index.variants.filter((item) => item && typeof item.id === "string" && item.status === "published") : [];
       if (!published.length) throw new Error("沒有樣態");
       const requested = new URLSearchParams(window.location.search).get("v");
       const known = published.some((item) => item.id === requested);
@@ -1036,8 +1096,11 @@
       if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(chosen) || chosen === "index") throw new Error("樣態代碼不正確");
       const data = await readJson("./variants/" + chosen + ".json" + hash);
       if (data.id !== chosen) throw new Error("樣態不符");
+      const main = document.querySelector("main");
+      if (main && savedMainHtml !== null) main.innerHTML = savedMainHtml;
       applyVariant(data);
       renderSwitcher(index, chosen);
+      setDemoControlsEnabled(true);
       init();
     } catch (error) {
       showLoadError();
@@ -1045,4 +1108,56 @@
   }
 
   boot();
+
+  function protectPhrases(root) {
+    const phrases = ["勾選同意", "示範電話", "勾選", "總計", "資料", "示範", "同意", "保濕", "保留", "個性", "健康", "全站", "基礎", "填寫", "客製", "寵物", "居家", "建立", "手機", "提醒", "操作", "教學", "時長", "正式", "注意", "病史", "目前", "短毛", "稱呼", "系統", "肩頸", "蒐集", "蓬鬆", "瀏海", "造型", "跨境", "電棒", "頁面", "項目", "預約", "設定", "觀察", "告知", "重新"];
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    for (const node of nodes) {
+      const parent = node.parentElement;
+      if (!parent || parent.closest("script, style, textarea, .nowrap-phrase")) continue;
+      const text = node.textContent;
+      if (!phrases.some((p) => text.includes(p))) continue;
+      const frag = document.createDocumentFragment();
+      let i = 0;
+      while (i < text.length) {
+        let hit = null;
+        for (const p of phrases) {
+          if (text.startsWith(p, i)) { hit = p; break; }
+        }
+        if (hit) {
+          const span = document.createElement("span");
+          span.className = "nowrap-phrase";
+          span.textContent = hit;
+          frag.appendChild(span);
+          i += hit.length;
+        } else {
+          let j = i + 1;
+          while (j < text.length && !phrases.some((p) => text.startsWith(p, j))) j++;
+          frag.appendChild(document.createTextNode(text.slice(i, j)));
+          i = j;
+        }
+      }
+      // 彈性或格狀版面中，同一段文字必須維持成單一項目，避免字詞之間多出空隙
+      if (/flex|grid/.test(getComputedStyle(parent).display)) {
+        const flow = document.createElement("span");
+        flow.className = "phrase-flow";
+        flow.appendChild(frag);
+        parent.replaceChild(flow, node);
+      } else {
+        parent.replaceChild(frag, node);
+      }
+    }
+  }
+  let phraseBusy = false;
+  function schedulePhraseProtect() {
+    if (phraseBusy) return;
+    phraseBusy = true;
+    protectPhrases(document.body);
+    phraseBusy = false;
+  }
+  schedulePhraseProtect();
+  new MutationObserver(() => schedulePhraseProtect()).observe(document.body, { childList: true, subtree: true, characterData: true });
+
 })();

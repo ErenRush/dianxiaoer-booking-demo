@@ -9,7 +9,8 @@
  *   sendMorningSchedulePush, bootstrap
  */
 (function () {
-  var STORAGE_KEY = 'dianxiaoer_booking_demo_v2';
+  var STORAGE_KEY = 'dianxiaoer_booking_demo_v3';
+  var LEGACY_STORAGE_KEYS = ['dianxiaoer_booking_demo_v2', 'dianxiaoer_my_booking_ids_v2'];
   var WEEKDAYS_TW = ['日', '一', '二', '三', '四', '五', '六'];
 
   var STATUS_META = {
@@ -67,11 +68,7 @@
   }
 
   function formatPhonePretty(raw) {
-    var clean = normalizePhone(raw);
-    if (/^09\d{8}$/.test(clean)) {
-      return clean.slice(0, 4) + '-' + clean.slice(4, 7) + '-' + clean.slice(7);
-    }
-    return String(raw || '').trim();
+    return String(raw || '').trim() ? '示範電話' : '';
   }
 
   function makeId(prefix) {
@@ -98,7 +95,7 @@
 
     var services = [
       { id: 'svc_cut_style', category: '剪髮', icon: 'scissors', tag: '人氣首選', name: '質感設計剪髮', desc: '含洗髮、頭皮舒壓按摩與居家整理教學。', price: 800, duration: 60 },
-      { id: 'svc_cut_bangs', category: '剪髮', icon: 'comb', tag: '快速煥新', name: '瀏海修剪與造型', desc: '修飾臉型八字瀏海、空氣瀏海微調與電棒吹整。', price: 300, duration: 30 },
+      { id: 'svc_cut_bangs', category: '剪髮', icon: 'comb', tag: '快速煥新', name: '瀏海修剪與造型', desc: '修飾臉型八字瀏海、空氣瀏海微調與電棒吹整。', price: 350, duration: 30 },
       { id: 'svc_cut_men', category: '剪髮', icon: 'clipper', tag: '高回訪', name: '男士俐落剪洗', desc: '漸層推剪、線條雕塑與快速造型建議。', price: 650, duration: 45 },
       { id: 'svc_color_single', category: '染燙', icon: 'brush', tag: '高回訪', name: '霧感單色染髮', desc: '顯白日系冷茶／霧棕調，含染前頭皮隔離。', price: 2400, duration: 120 },
       { id: 'svc_perm_kr', category: '染燙', icon: 'wave', tag: '限量推薦', name: '韓系質感溫塑燙', desc: '氣墊燙、木馬捲自然蓬鬆，附燙後基礎修護。', price: 3200, duration: 150 },
@@ -106,7 +103,7 @@
       { id: 'svc_care_tokio', category: '護髮', icon: 'droplet', tag: '修護首選', name: '京喚羽深層結構護髮', desc: '五劑式角蛋白修護，改善染燙乾燥毛躁。', price: 1600, duration: 60 },
       { id: 'svc_care_scalp', category: '護髮', icon: 'leaf', tag: '舒壓推薦', name: '頭皮淨化舒壓 SPA', desc: '微米氣泡清潔毛囊、草本精油放鬆肩頸。', price: 1200, duration: 45 },
       { id: 'svc_nail_gel', category: '美甲', icon: 'polish', tag: '人氣首選', name: '單色／貓眼凝膠美甲', desc: '含精緻甘皮保養、建構加厚與手部保濕。', price: 1300, duration: 90 },
-      { id: 'svc_nail_art', category: '美甲', icon: 'gem', tag: '限量推薦', name: '輕奢手繪款式凝膠', desc: '暈染、鏡面或珍珠點綴客製設計（4–6 指）。', price: 1800, duration: 120 }
+      { id: 'svc_nail_art', category: '美甲', icon: 'gem', tag: '限量推薦', name: '輕奢手繪款式凝膠', desc: '暈染、鏡面或珍珠點綴客製設計（4–6 指）。', price: 1900, duration: 120 }
     ];
 
     var stylists = [
@@ -174,18 +171,18 @@
 
     // 種子顧客歷史資料：來店次數與累計消費依歷史服務合理推算且自然一致
     var customers = [
-      { id: 'cust_01', name: '陳怡君', phone: '0912345678', lineUserId: 'demo_user_chen', isVip: true, baseVisits: 9, baseNoShows: 0, baseSpend: 16400, lastHistoryDate: addDaysISO(today, -18), lastHistoryService: '韓系質感溫塑燙' },
-      { id: 'cust_02', name: '林佳穎', phone: '0928112233', isVip: true, baseVisits: 7, baseNoShows: 0, baseSpend: 11800, lastHistoryDate: addDaysISO(today, -24), lastHistoryService: '霧感單色染髮' },
-      { id: 'cust_03', name: '黃郁婷', phone: '0933556677', isVip: true, baseVisits: 6, baseNoShows: 0, baseSpend: 9600, lastHistoryDate: addDaysISO(today, -14), lastHistoryService: '輕奢手繪款式凝膠' },
-      { id: 'cust_04', name: '王詩涵', phone: '0955889900', isVip: false, baseVisits: 3, baseNoShows: 0, baseSpend: 4200, lastHistoryDate: addDaysISO(today, -32), lastHistoryService: '京喚羽深層結構護髮' },
-      { id: 'cust_05', name: '張家豪', phone: '0966123987', isVip: false, baseVisits: 4, baseNoShows: 0, baseSpend: 2750, lastHistoryDate: addDaysISO(today, -21), lastHistoryService: '男士俐落剪洗' },
-      { id: 'cust_06', name: '李雅婷', phone: '0972445566', isVip: false, baseVisits: 2, baseNoShows: 0, baseSpend: 3100, lastHistoryDate: addDaysISO(today, -40), lastHistoryService: '單色／貓眼凝膠美甲' },
-      { id: 'cust_07', name: '蔡宗翰', phone: '0981234501', isVip: false, baseVisits: 3, baseNoShows: 0, baseSpend: 4250, lastHistoryDate: addDaysISO(today, -29), lastHistoryService: '設計挑染／耳圈染' },
-      { id: 'cust_08', name: '吳冠宇', phone: '0918776655', isVip: false, baseVisits: 2, baseNoShows: 1, baseSpend: 1300, lastHistoryDate: addDaysISO(today, -45), lastHistoryService: '男士俐落剪洗' },
-      { id: 'cust_09', name: '許佩珊', phone: '0921334499', isVip: false, baseVisits: 2, baseNoShows: 0, baseSpend: 2800, lastHistoryDate: addDaysISO(today, -27), lastHistoryService: '頭皮淨化舒壓 SPA' },
-      { id: 'cust_10', name: '鄭志豪', phone: '0939001122', isVip: false, baseVisits: 2, baseNoShows: 1, baseSpend: 1600, lastHistoryDate: addDaysISO(today, -36), lastHistoryService: '質感設計剪髮' },
-      { id: 'cust_11', name: '楊承恩', phone: '0952998877', isVip: false, baseVisits: 3, baseNoShows: 0, baseSpend: 2250, lastHistoryDate: addDaysISO(today, -22), lastHistoryService: '男士俐落剪洗' },
-      { id: 'cust_12', name: '周子晴', phone: '0963774411', isVip: false, baseVisits: 4, baseNoShows: 0, baseSpend: 5600, lastHistoryDate: addDaysISO(today, -15), lastHistoryService: '質感設計剪髮' }
+      { id: 'cust_01', name: '示範顧客 A', phone: '0900000000', lineUserId: 'demo_user_chen', isVip: true, baseVisits: 9, baseNoShows: 0, baseSpend: 16400, lastHistoryDate: addDaysISO(today, -18), lastHistoryService: '韓系質感溫塑燙' },
+      { id: 'cust_02', name: '示範顧客 B', phone: '0900000001', isVip: true, baseVisits: 7, baseNoShows: 0, baseSpend: 11800, lastHistoryDate: addDaysISO(today, -24), lastHistoryService: '霧感單色染髮' },
+      { id: 'cust_03', name: '示範顧客 C', phone: '0900000002', isVip: true, baseVisits: 6, baseNoShows: 0, baseSpend: 9600, lastHistoryDate: addDaysISO(today, -14), lastHistoryService: '輕奢手繪款式凝膠' },
+      { id: 'cust_04', name: '示範顧客 D', phone: '0900000003', isVip: false, baseVisits: 3, baseNoShows: 0, baseSpend: 4200, lastHistoryDate: addDaysISO(today, -32), lastHistoryService: '京喚羽深層結構護髮' },
+      { id: 'cust_05', name: '示範顧客 E', phone: '0900000004', isVip: false, baseVisits: 4, baseNoShows: 0, baseSpend: 2750, lastHistoryDate: addDaysISO(today, -21), lastHistoryService: '男士俐落剪洗' },
+      { id: 'cust_06', name: '示範顧客 F', phone: '0900000005', isVip: false, baseVisits: 2, baseNoShows: 0, baseSpend: 3100, lastHistoryDate: addDaysISO(today, -40), lastHistoryService: '單色／貓眼凝膠美甲' },
+      { id: 'cust_07', name: '示範顧客 G', phone: '0900000006', isVip: false, baseVisits: 3, baseNoShows: 0, baseSpend: 4250, lastHistoryDate: addDaysISO(today, -29), lastHistoryService: '設計挑染／耳圈染' },
+      { id: 'cust_08', name: '示範顧客 H', phone: '0900000007', isVip: false, baseVisits: 2, baseNoShows: 1, baseSpend: 1300, lastHistoryDate: addDaysISO(today, -45), lastHistoryService: '男士俐落剪洗' },
+      { id: 'cust_09', name: '示範顧客 I', phone: '0900000008', isVip: false, baseVisits: 2, baseNoShows: 0, baseSpend: 2800, lastHistoryDate: addDaysISO(today, -27), lastHistoryService: '頭皮淨化舒壓 SPA' },
+      { id: 'cust_10', name: '示範顧客 J', phone: '0900000009', isVip: false, baseVisits: 2, baseNoShows: 1, baseSpend: 1600, lastHistoryDate: addDaysISO(today, -36), lastHistoryService: '質感設計剪髮' },
+      { id: 'cust_11', name: '示範顧客 K', phone: '0900000000', isVip: false, baseVisits: 3, baseNoShows: 0, baseSpend: 2250, lastHistoryDate: addDaysISO(today, -22), lastHistoryService: '男士俐落剪洗' },
+      { id: 'cust_12', name: '示範顧客 L', phone: '0900000001', isVip: false, baseVisits: 4, baseNoShows: 0, baseSpend: 5600, lastHistoryDate: addDaysISO(today, -15), lastHistoryService: '質感設計剪髮' }
     ];
 
     var bookings = [
@@ -228,7 +225,7 @@
       {
         id: 'bk_t7', code: 'MG-' + formatDateCompactNoDash(today) + '-007',
         customerId: 'cust_06', serviceId: 'svc_nail_art', stylistId: 'sty_youxi',
-        date: today, startTime: '15:00', duration: 120, price: 1800,
+        date: today, startTime: '15:00', duration: 120, price: 1900,
         status: 'pending', source: 'line', note: '自備圖片討論配色', isNew: false, createdAt: Date.now() - 32000000
       },
       {
@@ -276,7 +273,7 @@
       {
         id: 'bk_f7', code: 'MG-' + formatDateCompactNoDash(d3) + '-001',
         customerId: 'cust_04', serviceId: 'svc_nail_art', stylistId: 'sty_youxi',
-        date: d3, startTime: '13:00', duration: 120, price: 1800,
+        date: d3, startTime: '13:00', duration: 120, price: 1900,
         status: 'pending', source: 'line', note: '法式微金邊設計', isNew: false, createdAt: Date.now() - 10000000
       },
       {
@@ -451,7 +448,16 @@
   /* ========================================================================
      Demo 實作（localStorage 持久化）
      ======================================================================== */
+  function dropLegacyDemoKeys() {
+    try {
+      LEGACY_STORAGE_KEYS.forEach(function (key) {
+        localStorage.removeItem(key);
+      });
+    } catch (e) {}
+  }
+
   function readLocalStore() {
+    dropLegacyDemoKeys();
     try {
       var raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
@@ -585,7 +591,10 @@
         }
 
         var cleanPhone = normalizePhone(payload.customerPhone);
-        var cust = s.customers.find(function (c) { return normalizePhone(c.phone) === cleanPhone; });
+        var wantedName = String(payload.customerName || '').trim();
+        var phoneMatches = s.customers.filter(function (c) { return normalizePhone(c.phone) === cleanPhone; });
+        var cust = phoneMatches.find(function (c) { return !wantedName || c.name === wantedName; }) || null;
+        if (!cust && phoneMatches.length === 1 && !wantedName) cust = phoneMatches[0];
         if (!cust && payload.lineUserId) {
           cust = s.customers.find(function (c) { return c.lineUserId && c.lineUserId === payload.lineUserId; });
         }
@@ -738,6 +747,15 @@
         var fresh = createSeedData();
         commit(fresh);
         return Promise.resolve(clone(fresh));
+      },
+
+      clearDemoStorage: function () {
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+          dropLegacyDemoKeys();
+        } catch (e) {}
+        memoryStore = createSeedData();
+        return Promise.resolve(clone(memoryStore));
       },
 
       sendMorningSchedulePush: function (stylistId) {
@@ -934,6 +952,7 @@
     updateCustomer: function (id, patch) { return adapter.updateCustomer(id, patch); },
     exportCustomersCsv: function () { return adapter.exportCustomersCsv(); },
     resetDemo: function () { return adapter.resetDemo(); },
+    clearDemoStorage: function () { return adapter.clearDemoStorage ? adapter.clearDemoStorage() : Promise.reject(new Error('目前模式不支援清除示範資料')); },
     sendMorningSchedulePush: function (id) { return adapter.sendMorningSchedulePush(id); }
   };
 })();

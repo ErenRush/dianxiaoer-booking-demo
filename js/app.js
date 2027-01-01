@@ -28,20 +28,21 @@
     if (sub) sub.textContent = SHOP_NAME;
     var liffTitle = document.querySelector('.liff-title');
     if (liffTitle) {
-      liffTitle.innerHTML = escapeHtml(SHOP_NAME) + ' <span class="line-verify-badge" title="LINE 官方帳號認證">✓</span>';
+      liffTitle.textContent = SHOP_NAME;
     }
   }
-  var SHOP_ADDR = '高雄市左營區博愛三路 168 號 2 樓';
-  var SHOP_PHONE = '07-345-8820';
+  var SHOP_ADDR = '示範地址';
+  var SHOP_PHONE = '示範電話';
   var SERVICE_CATEGORIES = ['全部', '剪髮', '染燙', '護髮', '美甲'];
-  var MY_BOOKING_IDS_KEY = 'dianxiaoer_my_booking_ids_v2';
-  var DEMO_FALLBACK_CUSTOMER_ID = 'cust_01'; // 陳怡君（示範顧客）
+  var MY_BOOKING_IDS_KEY = 'dianxiaoer_my_booking_ids_v3';
+  var LEGACY_MY_BOOKING_IDS_KEY = 'dianxiaoer_my_booking_ids_v2';
+  var DEMO_FALLBACK_CUSTOMER_ID = 'cust_01'; // 示範顧客 A
 
   var DEMO_CUSTOMER_SAMPLES = [
-    { name: '賴怡安', phone: '0912-388-520', note: '想修層次，希望能保留長度' },
-    { name: '蘇柏宇', phone: '0928-615-709', note: '兩側推高，上方自然抓線條' },
-    { name: '郭芳羽', phone: '0956-204-881', note: '第一次來體驗，謝謝！' },
-    { name: '葉冠廷', phone: '0987-432-119', note: '希望不要染太淺，職場適合' }
+    { name: '示範顧客 A', phone: '0900000000', note: '想修層次，希望能保留長度' },
+    { name: '示範顧客 B', phone: '0900000001', note: '兩側推高，上方自然抓線條' },
+    { name: '示範顧客 C', phone: '0900000002', note: '第一次來體驗，謝謝' },
+    { name: '示範顧客 D', phone: '0900000003', note: '希望不要染太淺，職場適合' }
   ];
 
   /* ========================================================================
@@ -108,6 +109,8 @@
 
   function loadMyBookingIds() {
     try {
+      localStorage.removeItem(LEGACY_MY_BOOKING_IDS_KEY);
+      localStorage.removeItem('dianxiaoer_booking_demo_v2');
       var raw = localStorage.getItem(MY_BOOKING_IDS_KEY);
       var parsed = raw ? JSON.parse(raw) : [];
       return Array.isArray(parsed) ? parsed : [];
@@ -133,6 +136,7 @@
     ui.myPhone = '';
     try {
       localStorage.removeItem(MY_BOOKING_IDS_KEY);
+        localStorage.removeItem(LEGACY_MY_BOOKING_IDS_KEY);
     } catch (e) {}
   }
 
@@ -155,11 +159,6 @@
   function formatDateCompact(iso) {
     var d = D.parseISODate(iso);
     return (d.getMonth() + 1) + '/' + d.getDate();
-  }
-
-  function formatPrevDayReminder(iso) {
-    var prev = D.addDaysISO(iso, -1);
-    return D.formatDateTW(prev) + ' 18:00';
   }
 
   function getDayRelativeLabel(iso) {
@@ -217,7 +216,10 @@
       var cust = getCustomer(b.customerId);
       if (!cust) return false;
       if (lineUserId && cust.lineUserId && cust.lineUserId === lineUserId) return true;
-      if (ui.myPhone && D.normalizePhone(cust.phone) === ui.myPhone) return true;
+      if (ui.myPhone && D.normalizePhone(cust.phone) === ui.myPhone) {
+        var samePhone = store.customers.filter(function (c) { return D.normalizePhone(c.phone) === ui.myPhone; });
+        if (samePhone.length === 1) return true;
+      }
       return false;
     });
 
@@ -236,7 +238,7 @@
       };
     }
 
-    // 若尚未在本裝置送出預約，顯示示範顧客「陳怡君」的預約紀錄方便體驗改期／取消
+    // 若尚未在本裝置送出預約，顯示「示範顧客 A」的預約紀錄方便體驗改期／取消
     var demoBookings = store.bookings
       .filter(function (b) { return b.customerId === DEMO_FALLBACK_CUSTOMER_ID; })
       .sort(function (a, b) {
@@ -558,11 +560,10 @@
       { num: 3, label: '選時間' },
       { num: 4, label: '填資料' }
     ];
-    var progressPct = (w.step / 4) * 100;
 
     var stepperHtml =
       '<div class="stepper-wrap">' +
-        '<div class="step-progress-track"><div class="step-progress-fill" style="width:' + progressPct + '%"></div></div>' +
+        '<div class="step-progress-track"><div class="step-progress-fill" data-step="' + w.step + '"></div></div>' +
         '<div class="stepper" role="tablist" aria-label="預約步驟">';
 
     steps.forEach(function (st) {
@@ -609,7 +610,7 @@
       var selected = w.serviceId === s.id;
       var iconSvg = SERVICE_ICONS[s.icon] || SERVICE_ICONS.scissors;
       return (
-        '<button type="button" class="service-card ' + (selected ? 'is-selected' : '') + '" style="animation-delay:' + (idx * 25) + 'ms" data-pick-service="' + s.id + '">' +
+        '<button type="button" class="service-card ' + (selected ? 'is-selected' : '') + '" data-pick-service="' + s.id + '">' +
           '<div class="service-icon-box cat-' + escapeHtml(s.category) + '" aria-hidden="true">' + iconSvg + '</div>' +
           '<div class="service-main">' +
             '<div class="service-tags-row">' +
@@ -666,13 +667,13 @@
 
       return (
         '<button type="button" class="stylist-card ' + (selected ? 'is-selected' : '') + (isOff ? ' is-off' : '') + '" ' +
-        'style="--sty-accent:' + escapeHtml(st.accentColor || '#103D33') + ';animation-delay:' + ((idx + 1) * 35) + 'ms" ' +
+        'data-stylist="' + escapeHtml(st.id) + '" ' +
         'data-pick-stylist="' + st.id + '" ' + (isOff ? 'disabled' : '') + '>' +
           '<img src="' + st.avatar + '" alt="' + escapeHtml(st.name) + '" class="stylist-avatar" width="54" height="54" />' +
           '<div class="stylist-info">' +
             '<div class="stylist-name-row">' +
               '<span class="stylist-name">' + escapeHtml(st.name) + '</span>' +
-              '<span class="stylist-rating">★ ' + Number(st.rating || 4.9).toFixed(1) + '</span>' +
+              '<span class="stylist-rating"><span class="demo-rating-tag">示範評分</span> ★ ' + Number(st.rating || 4.9).toFixed(1) + '</span>' +
               '<span class="badge ' + (isOff ? 'badge-status-no_show' : 'badge-forest') + '">' + (isOff ? '今日公休' : escapeHtml(st.specialty)) + '</span>' +
               (!isOff && matchesCat ? '<span class="badge badge-gold">擅長</span>' : '') +
             '</div>' +
@@ -689,7 +690,7 @@
       '<div class="stylist-grid">' + autoCard + cards + '</div>' +
       '<div class="step-nav-bar">' +
         '<button type="button" class="btn btn-outline" data-goto-step="1">← 上一步</button>' +
-        '<button type="button" class="btn btn-primary" style="flex:1" data-goto-step="3" ' + (w.stylistId ? '' : 'disabled') + '>下一步：選時間 →</button>' +
+        '<button type="button" class="btn btn-primary btn-grow" data-goto-step="3" ' + (w.stylistId ? '' : 'disabled') + '>下一步：選時間 →</button>' +
       '</div>'
     );
   }
@@ -755,7 +756,7 @@
       '<div class="slot-note"><strong>' + escapeHtml(selectedStylistLabel) + '</strong><br/>已即時排除重疊預約、已佔用時段與公休師傅，杜絕撞單。</div>' +
       '<div class="step-nav-bar">' +
         '<button type="button" class="btn btn-outline" data-goto-step="2">← 上一步</button>' +
-        '<button type="button" class="btn btn-primary" style="flex:1" data-goto-step="4" ' + (w.startTime ? '' : 'disabled') + '>下一步：填寫資料 →</button>' +
+        '<button type="button" class="btn btn-primary btn-grow" data-goto-step="4" ' + (w.startTime ? '' : 'disabled') + '>下一步：填寫資料 →</button>' +
       '</div>'
     );
   }
@@ -789,14 +790,14 @@
       '<form id="customer-booking-form" novalidate>' +
         '<div class="form-group">' +
           '<label class="form-label" for="cust-name-input">預約姓名<span class="form-req">*</span></label>' +
-          '<input id="cust-name-input" type="text" class="form-input ' + (w.errors.name ? 'is-error' : '') + '" placeholder="例如：賴怡安" value="' + escapeHtml(w.name) + '" autocomplete="name" />' +
+          '<input id="cust-name-input" type="text" class="form-input ' + (w.errors.name ? 'is-error' : '') + '" placeholder="例如：示範顧客 A" value="' + escapeHtml(w.name) + '" autocomplete="name" />' +
           (w.errors.name ? '<div class="form-error">' + escapeHtml(w.errors.name) + '</div>' : '') +
         '</div>' +
 
         '<div class="form-group">' +
           '<label class="form-label" for="cust-phone-input">台灣手機號碼<span class="form-req">*</span></label>' +
-          '<input id="cust-phone-input" type="tel" class="form-input ' + (w.errors.phone ? 'is-error' : '') + '" placeholder="09xx-xxx-xxx" value="' + escapeHtml(w.phone) + '" autocomplete="tel" />' +
-          (w.errors.phone ? '<div class="form-error">' + escapeHtml(w.errors.phone) + '</div>' : '<div class="form-hint">將同步用於 LINE 預約通知、我的預約查詢與前一天提醒</div>') +
+          '<input id="cust-phone-input" type="tel" class="form-input ' + (w.errors.phone ? 'is-error' : '') + '" placeholder="09xxxxxxxx" value="' + escapeHtml(w.phone) + '" autocomplete="tel" />' +
+          (w.errors.phone ? '<div class="form-error">' + escapeHtml(w.errors.phone) + '</div>' : '<div class="form-hint">將同步用於示範用的預約通知與我的預約查詢</div>') +
         '</div>' +
 
         '<div class="form-group">' +
@@ -806,7 +807,7 @@
 
         '<div class="step-nav-bar">' +
           '<button type="button" class="btn btn-outline" data-goto-step="3">← 上一步</button>' +
-          '<button type="submit" class="btn btn-primary" style="flex:1">送出預約 ✓</button>' +
+          '<button type="submit" class="btn btn-primary btn-grow">送出預約 ✓</button>' +
         '</div>' +
       '</form>'
     );
@@ -818,13 +819,12 @@
     var cust = getCustomer(bk.customerId);
     var endTime = D.minutesToTime(D.timeToMinutes(bk.startTime) + bk.duration);
     var dateTW = D.formatDateTW(bk.date);
-    var reminderAt = formatPrevDayReminder(bk.date);
     var gcalUrl = buildGoogleCalendarUrl(bk);
 
     return (
       '<div class="confirm-hero">' +
         '<div class="confirm-check">✓</div>' +
-        '<h3>預約已成立！期待光臨</h3>' +
+        '<h3>示範預約完成</h3>' +
         '<div class="confirm-code">預約編號：' + escapeHtml(bk.code) + '</div>' +
       '</div>' +
 
@@ -872,33 +872,12 @@
               '</div>' +
             '</div>' +
           '</div>' +
-          '<div class="line-msg-row">' +
-            '<img src="assets/salon-logo.svg" alt="官方帳號" class="line-msg-avatar" width="28" height="28" />' +
-            '<div class="line-msg-col">' +
-              '<div class="line-msg-sender">' + SHOP_NAME + '（自動排程）</div>' +
-              '<div class="line-flex-wrap">' +
-                '<div class="line-flex-card">' +
-                  '<div class="line-flex-head is-reminder">' +
-                    '<div class="line-flex-kicker">前一天 18:00 自動提醒</div>' +
-                    '<div class="line-flex-title">明天見！別忘了您的預約</div>' +
-                  '</div>' +
-                  '<div class="line-flex-body">' +
-                    '<div class="line-kv"><span>預計發送</span><strong>' + reminderAt + '</strong></div>' +
-                    '<div class="line-kv"><span>項目</span><strong>' + escapeHtml(svc ? svc.name : '') + '</strong></div>' +
-                    '<div class="line-kv"><span>時間</span><strong>' + dateTW + ' ' + bk.startTime + '</strong></div>' +
-                  '</div>' +
-                  '<div class="line-flex-foot"><span>如需改期請至「我的預約」</span><span>自動提醒</span></div>' +
-                '</div>' +
-                '<span class="line-msg-time">18:00</span>' +
-              '</div>' +
-            '</div>' +
-          '</div>' +
         '</div>' +
       '</div>' +
 
-      '<div class="step-nav-bar" style="flex-direction:column;">' +
+      '<div class="step-nav-bar step-nav-stack">' +
         '<button type="button" class="btn btn-primary btn-block" id="btn-jump-owner">去老闆後台看剛剛的「新預約」→</button>' +
-        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">' +
+        '<div class="two-col-actions">' +
           '<button type="button" class="btn btn-outline btn-sm" id="btn-goto-my-bookings">查看我的預約</button>' +
           '<button type="button" class="btn btn-outline btn-sm" id="btn-book-again">再預約一筆</button>' +
         '</div>' +
@@ -921,7 +900,7 @@
         '<div class="empty-state">' +
           '<div class="empty-state-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>' +
           '<div class="empty-state-title">目前沒有預約紀錄</div>' +
-          '<div class="empty-state-desc">快去挑選喜歡的服務，最快 15 秒完成預約！</div>' +
+          '<div class="empty-state-desc">快去挑選喜歡的服務，最快 15 秒完成預約</div>' +
         '</div>';
     } else {
       cardsHtml = '<div class="my-bk-list">' + myRes.bookings.map(function (b) {
@@ -947,7 +926,7 @@
               '<div>時間：<strong>' + D.formatDateTW(b.date) + ' ' + b.startTime + '–' + endTime + '</strong>（' + b.duration + '分）</div>' +
               '<div>師傅：<strong>' + escapeHtml(st ? st.name + '｜' + st.specialty : '') + '</strong></div>' +
               (b.note ? '<div>備註：' + escapeHtml(b.note) + '</div>' : '') +
-              (b.status === 'cancelled' ? '<div style="color:var(--st-cancelled-fg);">此預約已取消，時段已自動釋放</div>' : '') +
+              (b.status === 'cancelled' ? '<div class="cancelled-note">此預約已取消，時段已自動釋放</div>' : '') +
             '</div>' +
             (canCalendar
               ? '<div class="my-bk-cal-actions">' +
@@ -970,7 +949,7 @@
       '<div class="my-profile-card">' +
         '<div class="my-profile-left">' +
           avatarHtml +
-          '<div style="min-width:0;">' +
+          '<div class="min-w-0">' +
             '<div class="my-profile-name">' + escapeHtml(myRes.displayName) + '</div>' +
             '<div class="my-profile-sub">' + escapeHtml(myRes.displaySub) + '</div>' +
           '</div>' +
@@ -981,7 +960,7 @@
         '</div>' +
       '</div>' +
       (myRes.isDemoSample
-        ? '<div class="my-demo-hint">示範模式提示：您尚未在本裝置送出預約，目前顯示示範顧客「陳怡君」的預約紀錄。您可直接測試「改期」或「取消預約」，結果會即時同步至老闆後台。</div>'
+        ? '<div class="my-demo-hint">示範模式提示：您尚未在本裝置送出預約，目前顯示「示範顧客 A」的預約紀錄。您可直接測試「改期」或「取消預約」，結果會即時同步至老闆後台。</div>'
         : '') +
       cardsHtml +
       '<div class="step-nav-bar">' +
@@ -1140,13 +1119,13 @@
       }).join('');
 
       return (
-        '<div class="staff-card ' + (isOff ? 'is-off' : '') + '" style="--sty-accent:' + escapeHtml(st.accentColor || '#103D33') + '">' +
+        '<div class="staff-card ' + (isOff ? 'is-off' : '') + '" data-stylist="' + escapeHtml(st.id) + '">' +
           '<div class="staff-head">' +
             '<img src="' + st.avatar + '" alt="' + escapeHtml(st.name) + '" class="stylist-avatar" width="48" height="48" />' +
             '<div class="staff-meta">' +
               '<div class="staff-name">' +
                 '<span>' + escapeHtml(st.name) + '</span>' +
-                '<span class="stylist-rating">★ ' + Number(st.rating || 4.9).toFixed(1) + '</span>' +
+                '<span class="stylist-rating"><span class="demo-rating-tag">示範評分</span> ★ ' + Number(st.rating || 4.9).toFixed(1) + '</span>' +
                 '<span class="badge badge-forest">' + escapeHtml(st.specialty) + '</span>' +
               '</div>' +
               '<div class="staff-stats">今日有效預約 <strong>' + stats.count + '</strong> 筆・預估 ' + formatNT(stats.revenue) + '</div>' +
@@ -1158,7 +1137,7 @@
           '</div>' +
           '<div class="staff-hours-row">' +
             '<select class="hours-select" data-shift-start="' + st.id + '" aria-label="' + escapeHtml(st.name) + '上班時間">' + startOpts + '</select>' +
-            '<span style="color:var(--text-muted);font-weight:700;">至</span>' +
+            '<span class="muted-strong">至</span>' +
             '<select class="hours-select" data-shift-end="' + st.id + '" aria-label="' + escapeHtml(st.name) + '下班時間">' + endOpts + '</select>' +
           '</div>' +
           (isOff && stats.count > 0
@@ -1291,9 +1270,9 @@
 
     var slotsBody = '';
     if (stylist.isDayOffToday) {
-      slotsBody = '<div style="padding:10px 0;color:var(--st-no_show-fg);font-weight:700;text-align:center;">今日設定為「公休」' + (list.length ? '（請留意 ' + list.length + ' 筆待改期）' : '，好好休息') + '</div>';
+      slotsBody = '<div class="slot-empty is-offday">今日設定為「公休」' + (list.length ? '（請留意 ' + list.length + ' 筆待改期）' : '，好好休息') + '</div>';
     } else if (!list.length) {
-      slotsBody = '<div style="padding:10px 0;color:var(--text-muted);text-align:center;">今日目前尚無有效預約，可先準備現場接待。</div>';
+      slotsBody = '<div class="slot-empty">今日目前尚無有效預約，可先準備現場接待。</div>';
     } else {
       slotsBody = list.map(function (b) {
         var svc = getService(b.serviceId);
@@ -1310,7 +1289,7 @@
                 (stats.noShows > 0 ? ' ⚠放鳥紀錄' : '') +
               '</div>' +
               '<div class="push-slot-svc">' + escapeHtml(svc ? svc.name : '') + '（' + b.duration + '分）</div>' +
-              (b.note ? '<div class="push-slot-svc" style="color:var(--st-pending-fg);">備註：' + escapeHtml(b.note) + '</div>' : '') +
+              (b.note ? '<div class="push-slot-svc push-note">備註：' + escapeHtml(b.note) + '</div>' : '') +
             '</div>' +
             '<span class="badge ' + meta.badgeClass + '">' + meta.label + '</span>' +
           '</div>'
@@ -1338,10 +1317,10 @@
                 '<div class="line-flex-card">' +
                   '<div class="line-flex-head is-push">' +
                     '<div class="line-flex-kicker">早 8:00 自動推播 LINE 卡片</div>' +
-                    '<div class="line-flex-title">' + escapeHtml(stylist.name) + ' 早安！今日共有 ' + list.length + ' 筆預約</div>' +
+                    '<div class="line-flex-title">' + escapeHtml(stylist.name) + ' 早安，今日共有 ' + list.length + ' 筆預約</div>' +
                   '</div>' +
                   '<div class="line-flex-body">' +
-                    '<div class="line-kv" style="padding-bottom:6px;border-bottom:1px solid #f0ece3;margin-bottom:4px;">' +
+                    '<div class="line-kv line-kv-split">' +
                       '<span>班別狀態</span><strong>' + (stylist.isDayOffToday ? '今日公休' : stylist.startHour + ' – ' + stylist.endHour) + '</strong>' +
                     '</div>' +
                     slotsBody +
@@ -1457,17 +1436,17 @@
         '<div class="autofill-row"><button type="button" class="btn btn-gold btn-sm" id="btn-drawer-autofill">⚡ 一鍵帶入電話客資料</button></div>' +
         '<form id="drawer-form" novalidate>' +
           '<div class="form-group"><label class="form-label" for="dr-service">服務項目</label><select id="dr-service" class="form-select">' + svcOptions + '</select></div>' +
-          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">' +
+          '<div class="two-col-actions">' +
             '<div class="form-group"><label class="form-label" for="dr-stylist">指定師傅</label><select id="dr-stylist" class="form-select">' + stOptions + '</select></div>' +
             '<div class="form-group"><label class="form-label" for="dr-date">預約日期</label><select id="dr-date" class="form-select">' + dateOptions + '</select></div>' +
           '</div>' +
           '<div class="form-group"><label class="form-label">選擇空檔時段（劃線為已約滿）</label>' + slotGrid + '</div>' +
-          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">' +
+          '<div class="two-col-actions">' +
             '<div class="form-group"><label class="form-label" for="dr-name">顧客姓名<span class="form-req">*</span></label><input id="dr-name" type="text" class="form-input" placeholder="例如：陳先生" value="' + escapeHtml(dr.name) + '" /></div>' +
-            '<div class="form-group"><label class="form-label" for="dr-phone">手機號碼<span class="form-req">*</span></label><input id="dr-phone" type="tel" class="form-input" placeholder="09xx-xxx-xxx" value="' + escapeHtml(dr.phone) + '" /></div>' +
+            '<div class="form-group"><label class="form-label" for="dr-phone">手機號碼<span class="form-req">*</span></label><input id="dr-phone" type="tel" class="form-input" placeholder="09xxxxxxxx" value="' + escapeHtml(dr.phone) + '" /></div>' +
           '</div>' +
           '<div class="form-group"><label class="form-label" for="dr-note">備註（選填）</label><input id="dr-note" type="text" class="form-input" placeholder="例如：電話急約、指定剪短" value="' + escapeHtml(dr.note) + '" /></div>' +
-          (dr.error ? '<div class="form-error" style="margin-bottom:8px;">' + escapeHtml(dr.error) + '</div>' : '') +
+          (dr.error ? '<div class="form-error form-error-gap">' + escapeHtml(dr.error) + '</div>' : '') +
           '<button type="submit" class="btn btn-primary btn-block">立即建單並鎖定時段</button>' +
         '</form>';
     } else {
@@ -1479,20 +1458,20 @@
           '<h3 id="drawer-title" class="drawer-title">改期｜' + escapeHtml(cust ? cust.name : '') + '</h3>' +
           '<button type="button" class="drawer-close" data-close-drawer aria-label="關閉">✕</button>' +
         '</div>' +
-        '<div class="summary-box" style="margin-bottom:10px;">' +
+        '<div class="summary-box summary-box-gap">' +
           '<div class="summary-row"><span class="summary-label">原時段</span><span class="summary-val">' + (bk ? D.formatDateTW(bk.date) + ' ' + bk.startTime : '') + '</span></div>' +
           '<div class="summary-row"><span class="summary-label">服務項目</span><span class="summary-val">' + escapeHtml(svc ? svc.name : '') + '（' + (svc ? svc.duration : 0) + '分）</span></div>' +
         '</div>' +
         '<form id="drawer-form" novalidate>' +
-          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">' +
+          '<div class="two-col-actions">' +
             '<div class="form-group"><label class="form-label" for="dr-stylist">師傅</label><select id="dr-stylist" class="form-select">' + stOptions + '</select></div>' +
             '<div class="form-group"><label class="form-label" for="dr-date">新日期</label><select id="dr-date" class="form-select">' + dateOptions + '</select></div>' +
           '</div>' +
           '<div class="form-group"><label class="form-label">選擇新空檔（防撞單檢查已啟用）</label>' + slotGrid + '</div>' +
-          (dr.error ? '<div class="form-error" style="margin-bottom:8px;">' + escapeHtml(dr.error) + '</div>' : '') +
+          (dr.error ? '<div class="form-error form-error-gap">' + escapeHtml(dr.error) + '</div>' : '') +
           '<div class="step-nav-bar">' +
             '<button type="button" class="btn btn-outline" data-close-drawer>取消</button>' +
-            '<button type="submit" class="btn btn-primary" style="flex:1">確認改期</button>' +
+            '<button type="submit" class="btn btn-primary btn-grow">確認改期</button>' +
           '</div>' +
         '</form>';
     }
@@ -1539,6 +1518,35 @@
             })
             .then(function () {
               showToast('已重設為初始示範資料');
+            });
+        }
+      });
+    });
+
+    document.getElementById('btn-clear-demo-storage').addEventListener('click', function () {
+      openConfirmDialog({
+        title: '確定清除示範資料？',
+        desc: '會刪除這個瀏覽器裡的 dianxiaoer_booking_demo_v3 與 dianxiaoer_my_booking_ids_v3。刪除後畫面回到初始示範內容，不會立刻寫回瀏覽器。',
+        okLabel: '確定清除',
+        okClass: 'btn-primary',
+        onConfirm: function () {
+          Api.clearDemoStorage()
+            .then(function (fresh) {
+              clearMyBookingIds();
+              store.services = fresh.services || [];
+              store.stylists = fresh.stylists || [];
+              store.customers = fresh.customers || [];
+              store.bookings = fresh.bookings || [];
+              ui.ownerTab = 'timeline';
+              ui.customerTab = 'book';
+              ui.timelineDate = D.getTodayISO();
+              ui.customerSearch = '';
+              ui.customerFilter = 'all';
+              ui.pushSentMap = {};
+              ui.wizard = createEmptyWizard();
+              closeDrawer();
+              renderAll();
+              showToast('已清除示範資料');
             });
         }
       });
@@ -1746,7 +1754,7 @@
           renderAll();
           var sc = document.getElementById('customer-scroll');
           if (sc) sc.scrollTop = 0;
-          showToast('預約成立！已同步老闆後台並鎖定時段');
+          showToast('示範預約完成，已同步老闆後台並鎖定時段');
         })
         .catch(function (err) {
           if (err && err.status === 409) {
@@ -2021,7 +2029,7 @@
             return refreshFromBackend(false);
           })
           .then(function () {
-            showToast('改期完成！已同步更新雙端狀態與防撞單時段');
+            showToast('改期完成，已同步更新雙端狀態與防撞單時段');
           })
           .catch(function (err) {
             dr.error = (err && err.message) || '改期失敗';
@@ -2082,4 +2090,56 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
     else run();
   })();
+
+  function protectPhrases(root) {
+    const phrases = ["勾選同意", "示範電話", "勾選", "總計", "資料", "示範", "同意", "保濕", "保留", "個性", "健康", "全站", "基礎", "填寫", "客製", "寵物", "居家", "建立", "手機", "提醒", "操作", "教學", "時長", "正式", "注意", "病史", "目前", "短毛", "稱呼", "系統", "肩頸", "蒐集", "蓬鬆", "瀏海", "造型", "跨境", "電棒", "頁面", "項目", "預約", "設定", "觀察", "告知", "重新"];
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    for (const node of nodes) {
+      const parent = node.parentElement;
+      if (!parent || parent.closest("script, style, textarea, .nowrap-phrase")) continue;
+      const text = node.textContent;
+      if (!phrases.some((p) => text.includes(p))) continue;
+      const frag = document.createDocumentFragment();
+      let i = 0;
+      while (i < text.length) {
+        let hit = null;
+        for (const p of phrases) {
+          if (text.startsWith(p, i)) { hit = p; break; }
+        }
+        if (hit) {
+          const span = document.createElement("span");
+          span.className = "nowrap-phrase";
+          span.textContent = hit;
+          frag.appendChild(span);
+          i += hit.length;
+        } else {
+          let j = i + 1;
+          while (j < text.length && !phrases.some((p) => text.startsWith(p, j))) j++;
+          frag.appendChild(document.createTextNode(text.slice(i, j)));
+          i = j;
+        }
+      }
+      // 彈性或格狀版面中，同一段文字必須維持成單一項目，避免字詞之間多出空隙
+      if (/flex|grid/.test(getComputedStyle(parent).display)) {
+        const flow = document.createElement("span");
+        flow.className = "phrase-flow";
+        flow.appendChild(frag);
+        parent.replaceChild(flow, node);
+      } else {
+        parent.replaceChild(frag, node);
+      }
+    }
+  }
+  let phraseBusy = false;
+  function schedulePhraseProtect() {
+    if (phraseBusy) return;
+    phraseBusy = true;
+    protectPhrases(document.body);
+    phraseBusy = false;
+  }
+  schedulePhraseProtect();
+  new MutationObserver(() => schedulePhraseProtect()).observe(document.body, { childList: true, subtree: true, characterData: true });
+
 })();

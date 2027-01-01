@@ -131,6 +131,15 @@
     return document.getElementById(id);
   }
 
+
+  function keepPhrases(value) {
+    return escapeHtml(value)
+      .replace(/（單項範例）/g, '<span class="nowrap-phrase">（單項範例）</span>')
+      .replace(/（範例）/g, '<span class="nowrap-phrase">（範例）</span>')
+      .replace(/分鐘）/g, '<span class="nowrap-phrase">分鐘）</span>')
+      .replace(/([^<>]+?)(<span class="nowrap-phrase">（(?:單項)?範例）<\/span>)/g, '<span class="nowrap-phrase">$1</span>$2');
+  }
+
   function escapeHtml(str) {
     return String(str == null ? "" : str)
       .replace(/&/g, "&amp;")
@@ -225,7 +234,7 @@
       return (
         '<button type="button" class="service-card' + (sel ? " selected" : "") + '" data-service-id="' + escapeHtml(svc.id) + '">' +
           '<div class="service-card-top">' +
-            '<span class="service-name">' + escapeHtml(svc.name) + "</span>" +
+            '<span class="service-name">' + keepPhrases(svc.name) + "</span>" +
             '<span class="service-dur">約 ' + svc.durationMin + " 分鐘</span>" +
           "</div>" +
           '<p class="service-desc">' + escapeHtml(svc.desc) + "</p>" +
@@ -247,7 +256,7 @@
         '<label class="addon-row">' +
           '<span class="addon-left">' +
             '<input type="checkbox" data-addon-id="' + escapeHtml(ad.id) + '"' + (checked ? " checked" : "") + " />" +
-            "<span>" + escapeHtml(ad.name) + "</span>" +
+            "<span>" + keepPhrases(ad.name) + "</span>" +
           "</span>" +
           '<span class="service-dur">+' + ad.durationMin + " 分鐘</span>" +
         "</label>"
@@ -359,7 +368,7 @@
       "<dt>服務項目</dt><dd>" + escapeHtml(svc ? svc.name : "") + "</dd>" +
       (addons.length ? "<dt>加購項目</dt><dd>" + escapeHtml(addons.map((a) => a.name).join("、")) + "</dd>" : "") +
       "<dt>服務人員</dt><dd>" + escapeHtml(stylistLabel) + "</dd>" +
-      "<dt>預約時間</dt><dd>" + escapeHtml(state.selectedDate) + " " + escapeHtml(state.selectedTime) + "（總計約 " + totalMin + " 分鐘）</dd>";
+      "<dt>預約時間</dt><dd>" + escapeHtml(state.selectedDate) + " " + escapeHtml(state.selectedTime) + keepPhrases("（總計約 " + totalMin + " 分鐘）") + "</dd>";
 
     const petSel = $("petSelectInput");
     const prevVal = petSel.value;
@@ -447,9 +456,9 @@
     clearAlert();
     hideQuickFillConfirm();
     const agreed = $("privacyAgreeCheckbox").checked;
-    $("quickFillStatus").textContent = agreed
+    $("quickFillStatus").innerHTML = agreed
       ? "已填入示範資料。"
-      : "已填入示範資料，請閱讀個人資料告知後，自行勾選同意。";
+      : '已填入示範資料，請閱讀個人資料告知後，自行勾選<span class="nowrap-phrase">同意。</span>';
   }
 
   function handleBookingSubmit(ev) {
@@ -640,7 +649,7 @@
           '<h3 class="item-title">' + escapeHtml(bk.serviceName) + "</h3>" +
           '<span class="badge ' + (active ? "badge-confirmed" : "badge-cancelled") + '">' + statusText + "</span>" +
         "</div>" +
-        '<p class="item-meta">時間：' + escapeHtml(formatDateWithWeekday(bk.date)) + " " + escapeHtml(bk.startTime) + "（約 " + bk.durationMin + " 分鐘）</p>" +
+        '<p class="item-meta">時間：' + escapeHtml(formatDateWithWeekday(bk.date)) + " " + escapeHtml(bk.startTime) + keepPhrases("（約 " + bk.durationMin + " 分鐘）") + "</p>" +
         '<p class="item-meta">' + (isAdmin ? "服務人員：" : "美容師：") + escapeHtml(bk.stylistName) + (isAdmin ? "｜飼主：" + escapeHtml(bk.customerName) + "（" + escapeHtml(displayPhone(bk)) + "）" : "") + "</p>" +
         petHtml +
         '<div class="btn-row mt-10">' +
@@ -958,4 +967,56 @@
   }
 
   init();
+
+  function protectPhrases(root) {
+    const phrases = ["勾選同意", "示範電話", "勾選", "總計", "資料", "示範", "同意", "保濕", "保留", "個性", "健康", "全站", "基礎", "填寫", "客製", "寵物", "居家", "建立", "手機", "提醒", "操作", "教學", "時長", "正式", "注意", "病史", "目前", "短毛", "稱呼", "系統", "肩頸", "蒐集", "蓬鬆", "瀏海", "造型", "跨境", "電棒", "頁面", "項目", "預約", "設定", "觀察", "告知", "重新"];
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    for (const node of nodes) {
+      const parent = node.parentElement;
+      if (!parent || parent.closest("script, style, textarea, .nowrap-phrase")) continue;
+      const text = node.textContent;
+      if (!phrases.some((p) => text.includes(p))) continue;
+      const frag = document.createDocumentFragment();
+      let i = 0;
+      while (i < text.length) {
+        let hit = null;
+        for (const p of phrases) {
+          if (text.startsWith(p, i)) { hit = p; break; }
+        }
+        if (hit) {
+          const span = document.createElement("span");
+          span.className = "nowrap-phrase";
+          span.textContent = hit;
+          frag.appendChild(span);
+          i += hit.length;
+        } else {
+          let j = i + 1;
+          while (j < text.length && !phrases.some((p) => text.startsWith(p, j))) j++;
+          frag.appendChild(document.createTextNode(text.slice(i, j)));
+          i = j;
+        }
+      }
+      // 彈性或格狀版面中，同一段文字必須維持成單一項目，避免字詞之間多出空隙
+      if (/flex|grid/.test(getComputedStyle(parent).display)) {
+        const flow = document.createElement("span");
+        flow.className = "phrase-flow";
+        flow.appendChild(frag);
+        parent.replaceChild(flow, node);
+      } else {
+        parent.replaceChild(frag, node);
+      }
+    }
+  }
+  let phraseBusy = false;
+  function schedulePhraseProtect() {
+    if (phraseBusy) return;
+    phraseBusy = true;
+    protectPhrases(document.body);
+    phraseBusy = false;
+  }
+  schedulePhraseProtect();
+  new MutationObserver(() => schedulePhraseProtect()).observe(document.body, { childList: true, subtree: true, characterData: true });
+
 })();
