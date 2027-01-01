@@ -11,7 +11,7 @@
 </head>
 <body>
   <div class="demo-banner" role="status">
-    <strong>互動示範站（全為假資料）</strong>｜不連線正式系統、不跳轉 LINE 登入、不儲存任何輸入資料（重新整理即還原）。寵物資料卡為「依店家需求開啟」示範，正式站預設關閉。
+    <strong>互動示範站（全為假資料）</strong>｜不連線正式系統、不跳轉 LINE 登入、不儲存任何輸入資料（重新整理即還原）。寵物資料卡正式站尚未開放。
   </div>
 
   <header class="top-header">
@@ -81,10 +81,10 @@
           </div>
           <div class="field">
             <label for="dateInput">預約日期</label>
-            <input id="dateInput" type="date" class="input" min="2027-01-03" max="2027-01-08" value="2027-01-03" aria-describedby="demoDateHint" />
+            <input id="dateInput" type="date" class="input" aria-describedby="demoDateHint" />
           </div>
         </div>
-        <p class="field-hint" id="demoDateHint">示範日期為 2027-01-03 至 2027-01-08，週一為示範固定公休。</p>
+        <p class="field-hint" id="demoDateHint">示範日期從今天起共 6 天。</p>
 
         <div class="field slot-field">
           <label>可預約時段</label>
@@ -106,12 +106,12 @@
         <form id="bookingForm" novalidate>
           <div class="form-row form-row-2">
             <div class="field">
-              <label for="customerNameInput">您的稱呼（必填）</label>
-              <input id="customerNameInput" type="text" class="input" maxlength="40" placeholder="例如：林小美" required />
+              <label for="customerNameInput" class="label-with-demo"><span>您的稱呼（必填）</span><span class="fake-data-hint" id="customerNameHint">示範請填假資料</span></label>
+              <input id="customerNameInput" type="text" class="input" maxlength="40" placeholder="例如：示範顧客" aria-describedby="customerNameHint" required />
             </div>
             <div class="field">
-              <label for="customerPhoneInput">聯絡手機（必填）</label>
-              <input id="customerPhoneInput" type="tel" class="input" maxlength="10" placeholder="0912345678" required />
+              <label for="customerPhoneInput" class="label-with-demo"><span>聯絡手機（必填）</span><span class="fake-data-hint" id="customerPhoneHint">示範請填假資料</span></label>
+              <input id="customerPhoneInput" type="tel" class="input" maxlength="10" placeholder="09xx-xxx-xxx" aria-describedby="customerPhoneHint" required inputmode="numeric" />
             </div>
           </div>
 
@@ -131,7 +131,7 @@
             <div id="newPetFields" class="form-row form-row-2 mt-8">
               <div class="field">
                 <label for="newPetNameInput">毛孩名稱（選填）</label>
-                <input id="newPetNameInput" type="text" class="input" maxlength="40" placeholder="例如：豆漿" />
+                <input id="newPetNameInput" type="text" class="input" maxlength="40" placeholder="例如：示範毛孩" />
               </div>
               <div class="field">
                 <label for="newPetSpeciesInput">犬貓（選填）</label>
@@ -143,7 +143,7 @@
               </div>
               <div class="field">
                 <label for="newPetBreedInput">品種（選填）</label>
-                <input id="newPetBreedInput" type="text" class="input" maxlength="40" placeholder="例如：貴賓／米克斯" />
+                <input id="newPetBreedInput" type="text" class="input" maxlength="40" placeholder="例如：示範犬種" />
               </div>
               <div class="field">
                 <label for="newPetCoatLengthInput">毛長（選填）</label>
@@ -156,7 +156,7 @@
               </div>
               <div class="field">
                 <label for="newPetSizeWeightInput">體型／體重（選填）</label>
-                <input id="newPetSizeWeightInput" type="text" class="input" maxlength="40" placeholder="例如：小型犬 4.5kg" />
+                <input id="newPetSizeWeightInput" type="text" class="input" maxlength="40" placeholder="例如：示範用小型犬體重" />
               </div>
               <div class="field">
                 <label for="newPetGenderInput">性別（選填）</label>
@@ -182,35 +182,35 @@
               </div>
               <div class="field">
                 <label for="newPetAgeYearsInput">或填寫年齡（歲，選填）</label>
-                <input id="newPetAgeYearsInput" type="number" min="0" max="40" step="0.5" class="input" placeholder="例如：6" />
+                <input id="newPetAgeYearsInput" type="number" min="0" max="40" step="0.5" class="input" placeholder="請填示範年齡數字" />
               </div>
               <div class="field">
                 <label for="newPetAllergiesInput">過敏／病史（選填）</label>
-                <input id="newPetAllergiesInput" type="text" class="input" maxlength="200" placeholder="例如：皮膚過敏、心臟病" />
+                <input id="newPetAllergiesInput" type="text" class="input" maxlength="200" placeholder="請填示範用的毛孩過敏或病史" />
                 <p class="field-hint">只填毛孩的狀況，請勿填寫飼主本人的健康或病歷資料</p>
               </div>
               <div class="field">
                 <label for="newPetTemperamentInput">個性與注意事項（選填）</label>
-                <input id="newPetTemperamentInput" type="text" class="input" maxlength="200" placeholder="怕吹風機、剪指甲會緊張" />
+                <input id="newPetTemperamentInput" type="text" class="input" maxlength="200" placeholder="請填示範用的毛孩個性" />
                 <p class="field-hint">只填毛孩的狀況，請勿填寫飼主本人的健康或病歷資料</p>
               </div>
             </div>
             <div class="field" id="newPetNoteField">
               <label for="newPetServiceNoteInput">毛孩服務備註（選填）</label>
-              <input id="newPetServiceNoteInput" type="text" class="input" maxlength="200" placeholder="例如：怕吹風機聲音、請溫柔安撫" />
+              <input id="newPetServiceNoteInput" type="text" class="input" maxlength="200" placeholder="請填示範用的服務備註" />
             </div>
           </div>
 
           <div class="field">
             <label for="bookingNoteInput">備註需求（選填）</label>
-            <textarea id="bookingNoteInput" class="textarea" maxlength="200" placeholder="例如：想諮詢的服務項目、目前遇到的問題或特別需求（選填）"></textarea>
+            <textarea id="bookingNoteInput" class="textarea" maxlength="200" placeholder="請填示範用的備註需求（選填）"></textarea>
             <p class="field-hint note-sensitive-hint">請勿填寫健康、病歷等敏感個資</p>
           </div>
 
           <div class="legal-box" id="legalNoticeBox">
             <h4>個人資料蒐集與跨境雲端處理告知</h4>
-            <p id="privacyNoticeText">本頁為互動示範，所有輸入資料僅暫存於目前頁面記憶體，不會上傳或保存，重新整理即自動還原。由毛毛示範店告知：為辦理線上預約與聯繫，本店家將蒐集您的稱呼與聯絡手機。</p>
-            <p id="petPrivacyNoticeText" class="field-hint mt-6">（如您填寫毛孩資料卡，本店家將一併蒐集您所提供之寵物狀況，包含犬貓、毛長、性別、是否結紮、過敏／病史、個性與注意事項，僅供預約安排與店內照護參考使用。線上填寫僅供預約溝通，不取代店內紙本或當面簽名確認之服務紀錄。）</p>
+            <p id="privacyNoticeText">本頁為互動示範，所有輸入資料僅暫存於目前頁面記憶體，不會上傳或保存，重新整理即自動還原。以下說明為毛毛示範店的示範內容，正式站尚未開放此寵物資料卡；日後若開放，店家為辦理線上預約與聯繫，會告知如何使用稱呼與聯絡手機。</p>
+            <p id="petPrivacyNoticeText" class="field-hint mt-6">（寵物資料卡正式站尚未開放；以下為示範說明：如您填寫毛孩資料卡，店家將一併蒐集您所提供之寵物狀況，包含犬貓、毛長、性別、是否結紮、過敏／病史、個性與注意事項，僅供預約安排與店內照護參考使用。線上填寫僅供預約溝通，不取代店內紙本或當面簽名確認之服務紀錄。）</p>
             <h4 class="legal-next">跨境傳輸與主機說明</h4>
             <p id="crossBorderText">此示範頁不會上傳或處理任何輸入資料；正式系統此處顯示店家提供的跨境傳輸與主機說明。</p>
             <h4 class="legal-next">取消與退費規則</h4>
@@ -231,8 +231,8 @@
 
       <!-- 步驟 4：預約完成 -->
       <div id="step4Card" class="card hidden">
-        <div class="done-badge">預約成立</div>
-        <h2 class="card-title text-center">已為您保留預約時段！</h2>
+        <div class="done-badge">示範預約完成</div>
+        <h2 class="card-title text-center">已為您保留示範時段</h2>
         <p class="card-desc text-center">這是一筆記憶體中的假預約，不會送出任何真實訊息。您可前往「我的預約」或「後台預覽」體驗改期、取消與毛孩資料卡檢視。</p>
         <div id="bookingConfirmSummary" class="confirm-summary"></div>
         <div class="btn-row btn-row-center">
@@ -260,9 +260,10 @@
       <div class="card">
         <div class="pet-card-head">
           <h2 class="card-title m-0">店家後台預覽（示範假資料）</h2>
-          <span class="badge badge-info">熟齡／高齡自動提醒</span>
+          <span class="badge badge-info">依店家需求開啟</span>
         </div>
-        <p class="card-desc">實際上線後，店家可在後台看到每一筆預約的毛孩資料卡（包含犬貓、毛長、性別、是否結紮、過敏／病史、個性與注意事項）以及熟齡（&gt;5 歲黃標）／高齡（&gt;7 歲紅標）提醒。</p>
+        <p class="card-desc">寵物資料卡為可依店家需求開啟的功能，目前此示範站以假資料呈現，正式站尚未開放。資料卡包含犬貓、毛長、性別、是否結紮、過敏／病史、個性與注意事項。</p>
+        <p class="card-desc">熟齡（&gt;5 歲黃標）／高齡（&gt;7 歲紅標）提醒同樣可依店家需求開啟，目前此示範站以假資料呈現，正式站尚未開放。</p>
         <div id="adminBookingList" class="item-list"></div>
         <details id="adminCancelledWrap" class="history-details hidden">
           <summary>歷史／已取消紀錄（<span id="adminCancelledCount">0</span> 筆，點擊展開）</summary>
@@ -275,6 +276,7 @@
   <footer class="site-footer">
     <div class="container">
       <p>店小二數位《店小二預約通》寵物美容互動示範站｜全站假資料，不連線正式系統、不儲存個資。</p>
+      <p class="footer-line"><a id="officialLineLink" href="https://lin.ee/8va5i4d" target="_blank" rel="noopener noreferrer">店小二數位官方 LINE @053kpdzw</a></p>
     </div>
   </footer>
 
@@ -285,11 +287,12 @@
         <h3 id="rescheduleModalTitle">變更預約時段</h3>
         <button type="button" class="modal-close" data-close-modal="rescheduleModal" aria-label="關閉">×</button>
       </div>
+      <p class="modal-demo-label">示範｜此視窗內容皆為假資料，不會變更任何真實預約。</p>
       <div class="modal-body">
         <p id="rescheduleTargetText" class="card-desc"></p>
         <div class="field">
           <label for="rescheduleDateInput">新日期</label>
-          <input id="rescheduleDateInput" type="date" class="input" min="2027-01-03" max="2027-01-08" />
+          <input id="rescheduleDateInput" type="date" class="input" />
         </div>
         <div class="field">
           <label>可改期時段</label>
@@ -328,6 +331,7 @@
         <h3 id="detailModalTitle">預約與毛孩資料卡詳情</h3>
         <button type="button" class="modal-close" data-close-modal="detailModal" aria-label="關閉">×</button>
       </div>
+      <p class="modal-demo-label">示範｜此視窗內容皆為假資料，不會變更任何真實預約。</p>
       <div class="modal-body" id="detailModalBody"></div>
       <div class="modal-foot">
         <button type="button" class="btn btn-primary" data-close-modal="detailModal">我知道了</button>

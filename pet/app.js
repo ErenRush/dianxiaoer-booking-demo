@@ -33,14 +33,19 @@
     { id: "sty_le", name: "阿樂", title: "美容師" },
   ];
 
-  const DEMO_DATES = [
-    { date: "2027-01-03", weekday: "日", closed: false },
-    { date: "2027-01-04", weekday: "一", closed: true },
-    { date: "2027-01-05", weekday: "二", closed: false },
-    { date: "2027-01-06", weekday: "三", closed: false },
-    { date: "2027-01-07", weekday: "四", closed: false },
-    { date: "2027-01-08", weekday: "五", closed: false },
-  ];
+  const DEMO_DATES = [];
+
+  function refreshDemoDates() {
+    const today = new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    const parts = today.split("-").map(Number);
+    const weekdays = ["日", "一", "二", "三", "四", "五", "六"];
+    DEMO_DATES.length = 0;
+    for (let i = 0; i < 6; i++) {
+      const d = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2] + i));
+      DEMO_DATES.push({ date: d.toISOString().slice(0, 10), weekday: weekdays[d.getUTCDay()], closed: i === 1 });
+    }
+  }
+  refreshDemoDates();
 
   const TIME_SLOTS = ["10:00", "11:30", "13:30", "15:00", "16:30", "18:00"];
 
@@ -93,8 +98,8 @@
         addonNames: [],
         durationMin: 75,
         stylistName: "小安",
-        date: "2027-01-05",
-        weekday: "二",
+        date: DEMO_DATES[2].date,
+        weekday: DEMO_DATES[2].weekday,
         startTime: "13:30",
         customerName: "陳小姐（示範）",
         customerPhone: "0900000001",
@@ -114,7 +119,7 @@
       selectedServiceId: null,
       selectedAddonIds: [],
       selectedStylistId: "sty_any",
-      selectedDate: "2027-01-03",
+      selectedDate: DEMO_DATES[0].date,
       selectedTime: null,
       pets: buildInitialPets(),
       bookings: buildInitialBookings(),
@@ -150,7 +155,8 @@
     if (!pet) return null;
     if (pet.birthYm && /^\d{4}-(0[1-9]|1[0-2])$/.test(pet.birthYm)) {
       const parts = pet.birthYm.split("-").map(Number);
-      const months = (2027 - parts[0]) * 12 + (1 - parts[1]);
+      const todayParts = DEMO_DATES[0].date.split("-").map(Number);
+      const months = (todayParts[0] - parts[0]) * 12 + (todayParts[1] - parts[1]);
       return Math.max(0, Math.round((months / 12) * 10) / 10);
     }
     if (pet.ageYears !== null && pet.ageYears !== undefined && pet.ageYears !== "" && Number.isFinite(Number(pet.ageYears))) {
@@ -417,6 +423,18 @@
           serviceNote: $("newPetServiceNoteInput").value.trim().slice(0, 200),
         };
         state.pets.push(chosenPet);
+      } else {
+        const petFieldIds = [
+          "newPetSpeciesInput", "newPetBreedInput", "newPetCoatLengthInput",
+          "newPetSizeWeightInput", "newPetGenderInput", "newPetNeuteredInput",
+          "newPetBirthYmInput", "newPetAgeYearsInput", "newPetAllergiesInput",
+          "newPetTemperamentInput", "newPetServiceNoteInput"
+        ];
+        if (petFieldIds.some((id) => String($(id).value || "").trim() !== "")) {
+          showAlert("請輸入毛孩名稱；若不想提供毛孩資料，請清除已填寫的毛孩欄位。", "error");
+          $("newPetNameInput").focus();
+          return;
+        }
       }
     }
 
@@ -687,8 +705,22 @@
     openModal("cancelModal");
   }
 
+  function applyDemoDateRange() {
+    const first = DEMO_DATES[0];
+    const last = DEMO_DATES[DEMO_DATES.length - 1];
+    const closed = DEMO_DATES.find((d) => d.closed);
+    ["dateInput", "rescheduleDateInput"].forEach((id) => {
+      $(id).min = first.date;
+      $(id).max = last.date;
+    });
+    $("dateInput").value = state.selectedDate;
+    $("demoDateHint").textContent = "示範日期為 " + first.date + " 至 " + last.date + "，" + closed.date + "（週" + closed.weekday + "）為示範公休。";
+  }
+
   function resetAllDemo() {
+    refreshDemoDates();
     state = createFreshState();
+    applyDemoDateRange();
     $("bookingForm").reset();
     updateMyCountBadge();
     renderStep1();
@@ -765,6 +797,7 @@
       showAlert("已取消該筆示範預約並移入折疊區。", "success");
     });
 
+    applyDemoDateRange();
     updateMyCountBadge();
     renderStep1();
   }
