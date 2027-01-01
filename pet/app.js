@@ -6,19 +6,19 @@
       id: "svc_dog_bath",
       name: "小型犬洗澡（範例）",
       durationMin: 60,
-      desc: "基礎溫水洗浴、吹整與日常清潔護理（示範項目，不標示價格）。",
+      desc: "基礎溫水洗浴、吹整與日常清潔護理（示範項目）。",
     },
     {
       id: "svc_dog_groom",
       name: "小型犬大美容（範例）",
       durationMin: 120,
-      desc: "洗澡吹整搭配全身造型修剪與細節整理（示範項目，不標示價格）。",
+      desc: "洗澡吹整搭配全身造型修剪與細節整理（示範項目）。",
     },
     {
       id: "svc_cat_bath",
       name: "短毛貓洗澡（範例）",
       durationMin: 75,
-      desc: "貓咪專屬溫和洗護與低噪舒緩吹整（示範項目，不標示價格）。",
+      desc: "貓咪專屬溫和洗護與低噪舒緩吹整（示範項目）。",
     },
   ];
 
@@ -28,9 +28,9 @@
   ];
 
   const STYLISTS = [
-    { id: "sty_any", name: "不指定美容師（系統自動安排）" },
-    { id: "sty_an", name: "小安（資深美容師）" },
-    { id: "sty_le", name: "阿樂（美容師）" },
+    { id: "sty_any", name: "不指定（由系統自動安排）" },
+    { id: "sty_an", name: "小安", title: "資深美容師" },
+    { id: "sty_le", name: "阿樂", title: "美容師" },
   ];
 
   const DEMO_DATES = [
@@ -92,7 +92,7 @@
         serviceName: "短毛貓洗澡（範例）",
         addonNames: [],
         durationMin: 75,
-        stylistName: "小安（資深美容師）",
+        stylistName: "小安",
         date: "2027-01-05",
         weekday: "二",
         startTime: "13:30",
@@ -280,55 +280,65 @@
       return;
     }
     const addonTxt = addons.length ? " ＋ 加購：" + addons.map((a) => a.name).join("、") : "";
-    summaryEl.textContent = "已選：" + svc.name + addonTxt + "（預計約 " + totalMin + " 分鐘）";
+    summaryEl.textContent = "已選擇：" + svc.name + addonTxt + "（總計約 " + totalMin + " 分鐘）";
     nextBtn.disabled = false;
   }
 
   function renderStep2() {
     const stySel = $("stylistSelect");
     stySel.innerHTML = STYLISTS.map((st) =>
-      '<option value="' + escapeHtml(st.id) + '"' + (st.id === state.selectedStylistId ? " selected" : "") + ">" + escapeHtml(st.name) + "</option>"
+      '<option value="' + escapeHtml(st.id) + '"' + (st.id === state.selectedStylistId ? " selected" : "") + ">" +
+        escapeHtml(st.name + (st.title ? "｜" + st.title : "")) + "</option>"
     ).join("");
 
-    const pillWrap = $("datePillList");
-    pillWrap.innerHTML = DEMO_DATES.map((d) => {
-      const sel = !d.closed && state.selectedDate === d.date;
-      const cls = "date-pill" + (d.closed ? " closed" : sel ? " selected" : "");
-      return (
-        '<button type="button" class="' + cls + '" data-date="' + escapeHtml(d.date) + '"' + (d.closed ? " disabled" : "") + ">" +
-          "<span>" + escapeHtml(d.date.slice(5)) + "（" + escapeHtml(d.weekday) + "）</span>" +
-          '<span class="pill-tag ' + (d.closed ? "pill-tag-closed" : "pill-tag-open") + '">' + (d.closed ? "公休" : "可約") + "</span>" +
-        "</button>"
-      );
-    }).join("");
+    const { svc, addons, totalMin } = getSelectedServiceBundle();
+    const addonNote = addons.length ? " ＋ 加購：" + addons.map((a) => a.name).join("、") : "";
+    $("selectedServiceSummary").textContent = svc ? "已選擇：" + svc.name + addonNote + "（總計約 " + totalMin + " 分鐘）" : "";
 
-    pillWrap.querySelectorAll(".date-pill:not(:disabled)").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.selectedDate = btn.dataset.date;
-        state.selectedTime = null;
-        renderStep2();
-      });
-    });
+    $("dateInput").value = state.selectedDate || "";
+    const day = DEMO_DATES.find((d) => d.date === state.selectedDate);
+    const hint = $("slotStatusHint");
+    const slotWrap = $("slotGrid");
+
+    if (!state.selectedDate) {
+      state.selectedTime = null;
+      hint.textContent = "請選擇日期查詢即時空檔";
+      slotWrap.innerHTML = "";
+      $("toStep3Btn").disabled = true;
+      return;
+    }
 
     const bookedTimes = state.bookings
       .filter((b) => b.status === "confirmed" && b.date === state.selectedDate)
       .map((b) => b.startTime);
+    const available = !day || day.closed ? [] : TIME_SLOTS.filter((t) => !bookedTimes.includes(t));
 
-    const slotWrap = $("slotGrid");
+    if (!available.length) {
+      state.selectedTime = null;
+      slotWrap.innerHTML = "";
+      hint.textContent = "這一天目前沒有符合所選服務總時間的空檔，請換一天看看";
+      $("toStep3Btn").disabled = true;
+      return;
+    }
+
+    if (state.selectedTime && !available.includes(state.selectedTime)) state.selectedTime = null;
+    hint.textContent = "尚有 " + available.length + " 個可預約時段：";
     slotWrap.innerHTML = TIME_SLOTS.map((t) => {
       const taken = bookedTimes.includes(t);
       const sel = !taken && state.selectedTime === t;
       return (
         '<button type="button" class="slot-btn' + (sel ? " selected" : "") + '" data-time="' + escapeHtml(t) + '"' + (taken ? " disabled" : "") + ">" +
-          escapeHtml(t) + (taken ? "（已約）" : "") +
+          escapeHtml(t) +
         "</button>"
       );
     }).join("");
 
     slotWrap.querySelectorAll(".slot-btn:not(:disabled)").forEach((btn) => {
       btn.addEventListener("click", () => {
+        slotWrap.querySelectorAll(".slot-btn").forEach((b) => b.classList.remove("selected"));
+        btn.classList.add("selected");
         state.selectedTime = btn.dataset.time;
-        renderStep2();
+        $("toStep3Btn").disabled = false;
       });
     });
 
@@ -338,12 +348,12 @@
   function renderStep3() {
     const { svc, addons, totalMin } = getSelectedServiceBundle();
     const sty = STYLISTS.find((s) => s.id === state.selectedStylistId) || STYLISTS[0];
-    const dateObj = DEMO_DATES.find((d) => d.date === state.selectedDate);
-    const addonTxt = addons.length ? "（含加購：" + addons.map((a) => a.name).join("、") + "）" : "";
-    $("step3Recap").textContent =
-      "已選服務：" + (svc ? svc.name : "") + addonTxt + "｜預計約 " + totalMin + " 分鐘｜" +
-      "時間：" + state.selectedDate + "（週" + (dateObj ? dateObj.weekday : "") + "）" + state.selectedTime + "｜" +
-      "美容師：" + sty.name;
+    const stylistLabel = sty.id === "sty_any" ? "不指定（系統自動安排）" : sty.name;
+    $("step3Recap").innerHTML =
+      "<dt>服務項目</dt><dd>" + escapeHtml(svc ? svc.name : "") + "</dd>" +
+      (addons.length ? "<dt>加購項目</dt><dd>" + escapeHtml(addons.map((a) => a.name).join("、")) + "</dd>" : "") +
+      "<dt>服務人員</dt><dd>" + escapeHtml(stylistLabel) + "</dd>" +
+      "<dt>預約時間</dt><dd>" + escapeHtml(state.selectedDate) + " " + escapeHtml(state.selectedTime) + "（總計約 " + totalMin + " 分鐘）</dd>";
 
     const petSel = $("petSelectInput");
     const prevVal = petSel.value;
@@ -369,17 +379,17 @@
     const customerName = $("customerNameInput").value.trim();
     const customerPhone = $("customerPhoneInput").value.trim();
     if (!customerName) {
-      showAlert("請填寫您的稱呼（必填）。", "error");
+      showAlert("請輸入您的稱呼。", "error");
       $("customerNameInput").focus();
       return;
     }
     if (!/^09\d{8}$/.test(customerPhone)) {
-      showAlert("請填寫正確的 10 碼手機號碼（09 開頭）。", "error");
+      showAlert("請輸入正確的台灣手機號碼（09 開頭共 10 碼）。", "error");
       $("customerPhoneInput").focus();
       return;
     }
     if (!$("privacyAgreeCheckbox").checked) {
-      showAlert("請先勾選同意個人資料蒐集告知（示範流程）。", "error");
+      showAlert("請先勾選同意個人資料蒐集與跨境雲端處理說明。", "error");
       $("privacyAgreeCheckbox").focus();
       return;
     }
@@ -410,6 +420,15 @@
       }
     }
 
+    const day = DEMO_DATES.find((d) => d.date === state.selectedDate);
+    const occupied = state.bookings.some((b) => b.status === "confirmed" && b.date === state.selectedDate && b.startTime === state.selectedTime);
+    if (!day || day.closed || !state.selectedTime || occupied) {
+      state.selectedTime = null;
+      setStep(2);
+      showAlert("請重新選擇預約日期與時段。", "error");
+      return;
+    }
+
     const { svc, addons, totalMin } = getSelectedServiceBundle();
     const sty = STYLISTS.find((s) => s.id === state.selectedStylistId) || STYLISTS[0];
     const dateObj = DEMO_DATES.find((d) => d.date === state.selectedDate);
@@ -421,7 +440,7 @@
       serviceName: svc.name,
       addonNames: addons.map((a) => a.name),
       durationMin: totalMin,
-      stylistName: sty.name,
+      stylistName: sty.id === "sty_any" ? "小安" : sty.name,
       date: state.selectedDate,
       weekday: dateObj ? dateObj.weekday : "",
       startTime: state.selectedTime,
@@ -441,9 +460,9 @@
   function renderStep4(bk) {
     const rows = [
       ["示範單號", bk.code],
-      ["服務項目", bk.serviceName + (bk.addonNames.length ? "（加購：" + bk.addonNames.join("、") + "）" : "") + "（約 " + bk.durationMin + " 分鐘）"],
-      ["預約時間", bk.date + "（週" + bk.weekday + "）" + bk.startTime],
-      ["店家／美容師", "毛孩日和・寵物美容 · " + bk.stylistName],
+      ["預約項目", bk.serviceName + (bk.addonNames.length ? "（加購：" + bk.addonNames.join("、") + "）" : "") + "（約 " + bk.durationMin + " 分鐘）"],
+      ["預約時間", formatDateWithWeekday(bk.date) + " " + bk.startTime],
+      ["店家／美容師", "毛毛示範店 · " + bk.stylistName],
       ["聯絡人與電話", bk.customerName + " · " + bk.customerPhone],
     ];
     if (bk.pet && bk.pet.name) {
@@ -465,14 +484,43 @@
     $("myBookingCount").textContent = String(activeCount);
   }
 
+  function formatAdminPetSummaryHtml(pet) {
+    const parts = [];
+    if (SPECIES_LABELS[pet.species]) parts.push(SPECIES_LABELS[pet.species]);
+    if (COAT_LABELS[pet.coatLength]) parts.push(COAT_LABELS[pet.coatLength]);
+    if (pet.sizeWeight) parts.push(pet.sizeWeight);
+    if (GENDER_LABELS[pet.gender]) parts.push("性別：" + GENDER_LABELS[pet.gender]);
+    if (NEUTERED_LABELS[pet.neutered]) parts.push("結紮：" + NEUTERED_LABELS[pet.neutered]);
+    const age = computePetAge(pet);
+    if (age !== null) parts.push(age + " 歲");
+    if (pet.allergies) parts.push("過敏／病史：" + pet.allergies);
+    if (pet.temperament) parts.push("個性與注意事項：" + pet.temperament);
+    return escapeHtml(pet.name || "毛孩") +
+      (pet.breed ? "（" + escapeHtml(pet.breed) + "）" : "") +
+      (parts.length ? "｜" + escapeHtml(parts.join("｜")) : "") +
+      getSeniorBadgeHtml(pet);
+  }
+
+  function formatDateWithWeekday(dateStr) {
+    const parts = dateStr.split("-");
+    const d = new Date(Date.UTC(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2])));
+    return parts[0] + "/" + parts[1] + "/" + parts[2] + "（" + ["日", "一", "二", "三", "四", "五", "六"][d.getUTCDay()] + "）";
+  }
+
   function renderBookingCardHtml(bk, isAdmin) {
     const active = bk.status === "confirmed";
-    const statusText = active ? "已預約" : "已取消";
-    const petHtml = bk.pet && bk.pet.name
-      ? '<p class="item-meta">🐾 毛孩：' + escapeHtml(formatPetSummaryText(bk.pet)) + (isAdmin ? getSeniorBadgeHtml(bk.pet) : "") + "</p>" +
-        (bk.pet.allergies ? '<p class="item-meta">過敏／病史：' + escapeHtml(bk.pet.allergies) + "</p>" : "") +
-        (bk.pet.temperament ? '<p class="item-meta">個性與注意事項：' + escapeHtml(bk.pet.temperament) + "</p>" : "")
-      : '<p class="item-meta">毛孩資料卡：未填寫</p>';
+    const statusText = active ? "已確認" : "已取消";
+    let petHtml = '<p class="item-meta">毛孩資料卡：未填寫</p>';
+    if (bk.pet && bk.pet.name) {
+      if (isAdmin) {
+        petHtml = '<p class="item-meta"><strong>毛孩：</strong>' + formatAdminPetSummaryHtml(bk.pet) + "</p>";
+      } else {
+        petHtml =
+          '<p class="item-meta">🐾 毛孩：' + escapeHtml(formatPetSummaryText(bk.pet)) + "</p>" +
+          (bk.pet.allergies ? '<p class="item-meta">過敏／病史：' + escapeHtml(bk.pet.allergies) + "</p>" : "") +
+          (bk.pet.temperament ? '<p class="item-meta">個性與注意事項：' + escapeHtml(bk.pet.temperament) + "</p>" : "");
+      }
+    }
 
     return (
       '<article class="item-card">' +
@@ -480,10 +528,10 @@
           '<h3 class="item-title">' + escapeHtml(bk.serviceName) + "</h3>" +
           '<span class="badge ' + (active ? "badge-confirmed" : "badge-cancelled") + '">' + statusText + "</span>" +
         "</div>" +
-        '<p class="item-meta">時間：' + escapeHtml(bk.date) + "（週" + escapeHtml(bk.weekday) + "）" + escapeHtml(bk.startTime) + "（約 " + bk.durationMin + " 分鐘）</p>" +
-        '<p class="item-meta">美容師：' + escapeHtml(bk.stylistName) + (isAdmin ? "｜飼主：" + escapeHtml(bk.customerName) + "（" + escapeHtml(bk.customerPhone) + "）" : "") + "</p>" +
+        '<p class="item-meta">時間：' + escapeHtml(formatDateWithWeekday(bk.date)) + " " + escapeHtml(bk.startTime) + "（約 " + bk.durationMin + " 分鐘）</p>" +
+        '<p class="item-meta">' + (isAdmin ? "服務人員：" : "美容師：") + escapeHtml(bk.stylistName) + (isAdmin ? "｜飼主：" + escapeHtml(bk.customerName) + "（" + escapeHtml(bk.customerPhone) + "）" : "") + "</p>" +
         petHtml +
-        '<div class="btn-row" style="margin-top: 10px;">' +
+        '<div class="btn-row mt-10">' +
           '<button type="button" class="btn btn-outline btn-sm btn-detail" data-id="' + escapeHtml(bk.id) + '">檢視詳情</button>' +
           (active
             ? '<button type="button" class="btn btn-secondary btn-sm btn-reschedule" data-id="' + escapeHtml(bk.id) + '">改期</button>' +
@@ -555,11 +603,11 @@
     if (!bk) return;
     const rows = [
       ["示範單號", bk.code],
-      ["狀態", bk.status === "confirmed" ? "已預約" : "已取消"],
+      ["狀態", bk.status === "confirmed" ? "已確認" : "已取消"],
       ["服務項目", bk.serviceName + (bk.addonNames.length ? "（加購：" + bk.addonNames.join("、") + "）" : "")],
       ["預計時長", "約 " + bk.durationMin + " 分鐘"],
-      ["預約時間", bk.date + "（週" + bk.weekday + "）" + bk.startTime],
-      ["美容師", bk.stylistName],
+      ["預約時間", formatDateWithWeekday(bk.date) + " " + bk.startTime],
+      ["服務人員", bk.stylistName],
       ["飼主稱呼", bk.customerName],
       ["聯絡手機", bk.customerPhone],
     ];
@@ -583,23 +631,52 @@
       '<div class="confirm-summary">' +
       rows.map((r) => '<div class="confirm-row"><span class="confirm-label">' + escapeHtml(r[0]) + '</span><span class="confirm-val">' + escapeHtml(r[1]) + "</span></div>").join("") +
       "</div>" +
-      '<p class="field-hint" style="margin-top: 10px;">線上填寫僅供預約溝通，不取代店內紙本或當面簽名確認之服務紀錄。</p>';
+      '<p class="field-hint mt-10">線上填寫僅供預約溝通，不取代店內紙本或當面簽名確認之服務紀錄。</p>';
     openModal("detailModal");
+  }
+
+  function getRescheduleTakenTimes(date) {
+    return state.bookings
+      .filter((b) => b.status === "confirmed" && b.date === date)
+      .map((b) => b.startTime);
   }
 
   function openRescheduleModal(bookingId) {
     const bk = state.bookings.find((b) => b.id === bookingId);
     if (!bk) return;
     state.modalBookingId = bookingId;
-    $("rescheduleTargetText").textContent = "目前預約：" + bk.serviceName + "｜" + bk.date + " " + bk.startTime;
-    const openDates = DEMO_DATES.filter((d) => !d.closed);
-    $("rescheduleDateSelect").innerHTML = openDates.map((d) =>
-      '<option value="' + escapeHtml(d.date) + '"' + (d.date === bk.date ? " selected" : "") + ">" + escapeHtml(d.date + "（週" + d.weekday + "）") + "</option>"
-    ).join("");
-    $("rescheduleTimeSelect").innerHTML = TIME_SLOTS.map((t) =>
-      '<option value="' + escapeHtml(t) + '"' + (t === bk.startTime ? " selected" : "") + ">" + escapeHtml(t) + "</option>"
-    ).join("");
+    $("rescheduleTargetText").textContent = "目前預約：" + bk.serviceName + "（" + bk.date + " " + bk.startTime + "）";
+    $("rescheduleDateInput").value = bk.date;
+    $("confirmRescheduleBtn").disabled = true;
     openModal("rescheduleModal");
+    loadRescheduleSlots();
+  }
+
+  function loadRescheduleSlots() {
+    const bk = state.bookings.find((b) => b.id === state.modalBookingId);
+    if (!bk) return;
+    const date = $("rescheduleDateInput").value;
+    const list = $("rescheduleSlotList");
+    state.rescheduleSelectedTime = "";
+    $("confirmRescheduleBtn").disabled = true;
+    const day = DEMO_DATES.find((d) => d.date === date);
+    const taken = getRescheduleTakenTimes(date);
+    if (!day || day.closed || !TIME_SLOTS.some((t) => !taken.includes(t))) {
+      list.innerHTML = '<div class="item-meta">該日無可改期空檔</div>';
+      return;
+    }
+    const slots = TIME_SLOTS.filter((t) => !taken.includes(t));
+    list.innerHTML = slots
+      .map((t) => '<button type="button" class="slot-btn" data-time="' + escapeHtml(t) + '">' + escapeHtml(t) + "</button>")
+      .join("");
+    list.querySelectorAll(".slot-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        list.querySelectorAll(".slot-btn").forEach((b) => b.classList.remove("selected"));
+        btn.classList.add("selected");
+        state.rescheduleSelectedTime = btn.dataset.time;
+        $("confirmRescheduleBtn").disabled = false;
+      });
+    });
   }
 
   function openCancelModal(bookingId) {
@@ -629,10 +706,20 @@
     });
     $("stylistSelect").addEventListener("change", (e) => {
       state.selectedStylistId = e.target.value;
+      state.selectedTime = null;
+      renderStep2();
+    });
+    $("dateInput").addEventListener("change", (e) => {
+      state.selectedDate = e.target.value;
+      state.selectedTime = null;
+      renderStep2();
     });
     $("toStep2Btn").addEventListener("click", () => setStep(2));
     $("backToStep1Btn").addEventListener("click", () => setStep(1));
-    $("toStep3Btn").addEventListener("click", () => setStep(3));
+    $("toStep3Btn").addEventListener("click", () => {
+      const day = DEMO_DATES.find((d) => d.date === state.selectedDate);
+      if (day && !day.closed && state.selectedTime) setStep(3);
+    });
     $("backToStep2Btn").addEventListener("click", () => setStep(2));
     $("petSelectInput").addEventListener("change", syncNewPetVisibility);
     $("bookingForm").addEventListener("submit", handleBookingSubmit);
@@ -647,19 +734,25 @@
     });
     $("resetDemoBtn").addEventListener("click", resetAllDemo);
 
+    $("rescheduleDateInput").addEventListener("change", loadRescheduleSlots);
     $("confirmRescheduleBtn").addEventListener("click", () => {
       const bk = state.bookings.find((b) => b.id === state.modalBookingId);
-      if (bk) {
-        const newDate = $("rescheduleDateSelect").value;
-        const dateObj = DEMO_DATES.find((d) => d.date === newDate);
-        bk.date = newDate;
-        bk.weekday = dateObj ? dateObj.weekday : bk.weekday;
-        bk.startTime = $("rescheduleTimeSelect").value;
+      if (!bk || bk.status !== "confirmed") return;
+      const newDate = $("rescheduleDateInput").value;
+      const dateObj = DEMO_DATES.find((d) => d.date === newDate);
+      const time = state.rescheduleSelectedTime;
+      if (!dateObj || dateObj.closed || !time || !TIME_SLOTS.includes(time) || getRescheduleTakenTimes(newDate).includes(time)) {
+        loadRescheduleSlots();
+        return;
       }
+      bk.date = newDate;
+      bk.weekday = dateObj.weekday;
+      bk.startTime = time;
+      state.rescheduleSelectedTime = "";
       closeModal("rescheduleModal");
       if (state.tab === "my") renderMyBookings();
       if (state.tab === "admin") renderAdminPreview();
-      showAlert("已完成示範改期。", "success");
+      showAlert("改期成功，已鎖定新時段並釋放原時段。", "success");
     });
 
     $("confirmCancelBtn").addEventListener("click", () => {
