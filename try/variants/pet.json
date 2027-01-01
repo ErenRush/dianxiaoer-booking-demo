@@ -1,0 +1,143 @@
+{
+  "schemaVersion": 1,
+  "id": "pet",
+  "label": "寵物美容",
+  "description": "洗澡、美容",
+  "category": "寵物",
+  "order": 10,
+  "status": "published",
+  "shop": {
+    "name": "毛毛示範店",
+    "subtitle": "店小二預約通 互動示範店",
+    "mark": "爪",
+    "pageTitle": "店小二預約通｜毛毛示範店 互動示範"
+  },
+  "services": [
+    {
+      "id": "svc_dog_bath",
+      "name": "小型犬洗澡（範例）",
+      "durationMin": 60,
+      "desc": "基礎溫水洗浴、吹整與日常清潔護理（示範項目）。"
+    },
+    {
+      "id": "svc_dog_groom",
+      "name": "小型犬大美容（範例）",
+      "durationMin": 120,
+      "desc": "洗澡吹整搭配全身造型修剪與細節整理（示範項目）。"
+    },
+    {
+      "id": "svc_cat_bath",
+      "name": "短毛貓洗澡（範例）",
+      "durationMin": 75,
+      "desc": "貓咪專屬溫和洗護與低噪舒緩吹整（示範項目）。"
+    }
+  ],
+  "addons": [
+    {
+      "id": "addon_nail",
+      "name": "剪指甲（單項範例）",
+      "durationMin": 15
+    },
+    {
+      "id": "addon_ear",
+      "name": "清耳朵（單項範例）",
+      "durationMin": 15
+    }
+  ],
+  "staff": [
+    {
+      "id": "sty_any",
+      "name": "不指定（由系統自動安排）"
+    },
+    {
+      "id": "sty_an",
+      "name": "小安",
+      "title": "資深美容師"
+    },
+    {
+      "id": "sty_le",
+      "name": "阿樂",
+      "title": "美容師"
+    }
+  ],
+  "schedule": {
+    "timeZone": "Asia/Taipei",
+    "days": 6,
+    "closedDayOffset": 1,
+    "timeSlots": [
+      "10:00",
+      "11:30",
+      "13:30",
+      "15:00",
+      "16:30",
+      "18:00"
+    ]
+  },
+  "pets": [
+    {
+      "id": "pet_demo_1",
+      "name": "豆漿",
+      "species": "dog",
+      "breed": "貴賓",
+      "coatLength": "long",
+      "sizeWeight": "小型犬 4.5kg",
+      "gender": "male",
+      "neutered": "yes",
+      "birthYm": "2020-08",
+      "ageYears": 6,
+      "allergies": "皮膚過敏",
+      "temperament": "怕吹風機、剪指甲會緊張",
+      "serviceNote": "吹整時請分段降風速"
+    },
+    {
+      "id": "pet_demo_2",
+      "name": "麻糬",
+      "species": "cat",
+      "breed": "美國短毛貓",
+      "coatLength": "short",
+      "sizeWeight": "3.8kg",
+      "gender": "female",
+      "neutered": "yes",
+      "birthYm": "2018-05",
+      "ageYears": 8,
+      "allergies": "無特別過敏",
+      "temperament": "陌生環境會先觀察，輕聲安撫即可",
+      "serviceNote": "建議獨立安靜空間作業"
+    }
+  ],
+  "initialBookings": [
+    {
+      "id": "bk_demo_1",
+      "code": "DEMO-001",
+      "serviceName": "短毛貓洗澡（範例）",
+      "addonNames": [],
+      "durationMin": 75,
+      "stylistName": "小安",
+      "dayOffset": 2,
+      "startTime": "13:30",
+      "customerName": "陳小姐（示範）",
+      "customerPhone": "0900000001",
+      "note": "貓咪容易緊張，先讓牠適應環境",
+      "status": "confirmed",
+      "petId": "pet_demo_2"
+    }
+  ],
+  "quickFill": {
+    "customerName": "示範顧客",
+    "customerPhone": "0900000000",
+    "petName": "示範毛孩",
+    "species": "dog",
+    "breed": "示範犬種",
+    "coatLength": "short",
+    "sizeWeight": "示範用小型犬，約 5 公斤",
+    "gender": "male",
+    "neutered": "yes",
+    "birthYearsAgo": 3,
+    "ageYears": "3",
+    "allergies": "示範過敏",
+    "temperament": "示範個性：溫和",
+    "serviceNote": "示範毛孩服務備註",
+    "note": "示範備註"
+  },
+  "phonePlaceholder": "09xxxxxxxx"
+}

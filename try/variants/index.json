@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "defaultId": "pet",
+  "variants": [
+    {
+      "id": "pet",
+      "label": "寵物美容",
+      "description": "洗澡、美容",
+      "category": "寵物",
+      "order": 10,
+      "contentHash": "ea9b0b3367ae"
+    }
+  ]
+}
