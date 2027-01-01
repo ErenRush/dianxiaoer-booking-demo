@@ -115,7 +115,7 @@
           backgroundColor: '#F8F5EE',
           paddingAll: '12px',
           contents: [
-            { type: 'text', text: info.address || '高雄市左營區博愛三路 168 號 2 樓', color: '#546660', size: 'xxs', wrap: true, align: 'center' }
+            { type: 'text', text: info.address || '示範地址', color: '#546660', size: 'xxs', wrap: true, align: 'center' }
           ]
         }
       }

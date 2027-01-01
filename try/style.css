@@ -980,3 +980,11 @@ summary {
   color: var(--muted);
   font-size: 12.5px;
 }
+
+
+/* 避免句尾標點或片語被拆到下一行 */
+.nowrap-phrase { white-space: nowrap; }
+.demo-banner, #privacyNoticeText, #quickFillStatus, .service-name, .item-meta, .summary-kv dd, .addon-left {
+  text-wrap: pretty;
+}
+.reload-demo-btn { min-height: 44px; min-width: 44px; margin-top: 12px; }
