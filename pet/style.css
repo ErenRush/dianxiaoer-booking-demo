@@ -105,8 +105,6 @@ html, body {
 .tab-nav {
   background: var(--surface);
   border-bottom: 1px solid var(--border);
-  position: sticky;
-  top: 0;
   z-index: 20;
 }
 
@@ -869,3 +867,63 @@ input[type="date"], input[type="month"] {
 }
 html { scroll-padding-top: 90px; }
 input, select, textarea, button { scroll-margin-top: 90px; }
+
+.pet-name-error {
+  margin: 6px 0 0;
+  color: var(--danger);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+#newPetNameInput[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.quick-fill {
+  margin: 0 0 16px;
+}
+#quickFillBtn {
+  width: 100%;
+  min-height: 44px;
+}
+.quick-fill-confirm {
+  margin-top: 10px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-alt);
+  scroll-margin-top: 90px;
+}
+.quick-fill-confirm p {
+  margin: 0 0 10px;
+  font-weight: 600;
+}
+.quick-fill-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.quick-fill-actions .btn {
+  flex: 1 1 100px;
+  min-height: 44px;
+}
+#quickFillStatus {
+  margin: 8px 0 0;
+}
+#quickFillStatus:empty {
+  display: none;
+}
+
+.tab-btn,
+.service-card,
+.addon-row,
+.slot-btn,
+.checkbox-row,
+.btn,
+.history-details summary,
+.modal-close,
+button,
+a,
+summary {
+  touch-action: manipulation;
+}
