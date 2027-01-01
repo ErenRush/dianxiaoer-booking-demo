@@ -165,27 +165,12 @@ html, body {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 10px;
-  padding: 7px 4px;
+  padding: 9px 2px;
   text-align: center;
   font-size: 12px;
+  white-space: nowrap;
   color: var(--muted);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-}
-
-.step-num {
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: var(--bg);
-  color: var(--muted);
-  font-size: 11px;
-  font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  min-width: 0;
 }
 
 .step-item.active {
@@ -194,9 +179,9 @@ html, body {
   font-weight: 700;
 }
 
-.step-item.active .step-num,
-.step-item.done .step-num {
+.step-item.done {
   background: var(--brand);
+  border-color: var(--brand);
   color: #FFFFFF;
 }
 
@@ -322,63 +307,6 @@ html, body {
   color: var(--brand);
   font-size: 13.5px;
   font-weight: 600;
-}
-
-.date-pills {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
-  gap: 8px;
-}
-
-.date-pill {
-  min-height: 56px;
-  border: 1.5px solid var(--border);
-  border-radius: 10px;
-  background: var(--surface-alt);
-  padding: 6px 4px;
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  font-size: 13px;
-  color: var(--text);
-}
-
-.date-pill.selected {
-  border-color: var(--brand);
-  background: var(--brand);
-  color: #FFFFFF;
-}
-
-.date-pill.closed {
-  background: #F3F4F6;
-  color: #6B7280;
-  cursor: not-allowed;
-  opacity: 0.85;
-}
-
-.pill-tag {
-  font-size: 11px;
-  padding: 1px 6px;
-  border-radius: 999px;
-  font-weight: 600;
-}
-
-.pill-tag-open {
-  background: #DCFCE7;
-  color: #166534;
-}
-
-.date-pill.selected .pill-tag-open {
-  background: rgba(255, 255, 255, 0.22);
-  color: #FFFFFF;
-}
-
-.pill-tag-closed {
-  background: #E5E7EB;
-  color: #4B5563;
 }
 
 .slot-grid {
@@ -835,3 +763,33 @@ html, body {
   gap: 8px;
   background: var(--surface-alt);
 }
+
+.mt-6 { margin-top: 6px; }
+.mt-8 { margin-top: 8px; }
+.mt-10 { margin-top: 10px; }
+.mb-8 { margin: 0 0 8px; }
+.m-0 { margin: 0; }
+.text-center { text-align: center; }
+.addon-head { margin-top: 18px; margin-bottom: 4px; }
+.slot-field { margin-top: 12px; }
+#slotStatusHint { margin: 0 0 8px; }
+.legal-next { margin-top: 10px; }
+.header-actions { flex-shrink: 0; }
+#resetDemoBtn { white-space: nowrap; }
+input[type="date"], input[type="month"] {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  -webkit-appearance: auto;
+  appearance: auto;
+  font-size: 16px;
+}
+.summary-kv {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 12px;
+}
+.summary-kv dt { font-weight: 600; }
+.summary-kv dd { margin: 0; overflow-wrap: anywhere; }
+.step2-fields .field { margin-bottom: 0; }
+#rescheduleSlotList > .item-meta { grid-column: 1 / -1; }
