@@ -24,7 +24,7 @@ html, body {
   margin: 0;
   padding: 0;
   max-width: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
   background: var(--bg);
   color: var(--text);
   font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif;
@@ -793,3 +793,79 @@ input[type="date"], input[type="month"] {
 .summary-kv dd { margin: 0; overflow-wrap: anywhere; }
 .step2-fields .field { margin-bottom: 0; }
 #rescheduleSlotList > .item-meta { grid-column: 1 / -1; }
+
+.demo-banner {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}
+.tab-nav {
+  position: static;
+}
+@media (max-width: 560px) {
+  .demo-banner {
+    font-size: 11.5px;
+    line-height: 1.4;
+    padding: 6px 10px;
+  }
+}
+.label-with-demo {
+  display: flex !important;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+.fake-data-hint {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--warn-text);
+  background: var(--warn-bg);
+  border-radius: 6px;
+  padding: 2px 6px;
+}
+.modal-demo-label {
+  margin: 0;
+  padding: 8px 16px;
+  background: var(--warn-bg);
+  color: var(--warn-text);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.tab-nav-inner .tab-btn {
+  white-space: nowrap;
+  min-width: 0;
+}
+.tab-count {
+  display: inline-block;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+@media (max-width: 340px) {
+  .tab-nav-inner {
+    gap: 3px;
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+  .tab-nav-inner .tab-btn {
+    grid-auto-flow: column;
+    font-size: 12.5px;
+    padding: 8px 2px;
+  }
+  .tab-count {
+    min-width: 17px;
+    padding: 0 3px;
+    margin-left: 1px;
+  }
+}
+.footer-line { margin-top: 8px; }
+.footer-line a {
+  display: inline-block;
+  padding: 8px 0;
+  color: var(--brand);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+html { scroll-padding-top: 90px; }
+input, select, textarea, button { scroll-margin-top: 90px; }
