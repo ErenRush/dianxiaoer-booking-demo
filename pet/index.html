@@ -84,7 +84,7 @@
             <input id="dateInput" type="date" class="input" aria-describedby="demoDateHint" />
           </div>
         </div>
-        <p class="field-hint" id="demoDateHint">示範日期從今天起共 6 天。</p>
+        <p class="field-hint" id="demoDateHint">示範日期從今天起共 6 天。公休日為示範設定，正式系統由店家自訂。</p>
 
         <div class="field slot-field">
           <label>可預約時段</label>
@@ -101,6 +101,17 @@
       <!-- 步驟 3：填寫聯絡資料與毛孩資料卡 -->
       <div id="step3Card" class="card hidden">
         <h2 class="card-title">步驟 3：填寫聯絡資料與個資告知</h2>
+        <div class="quick-fill">
+          <button type="button" id="quickFillBtn" class="btn btn-secondary" aria-controls="quickFillConfirm" aria-expanded="false">快速填入示範資料</button>
+          <div id="quickFillConfirm" class="quick-fill-confirm hidden" role="group" aria-labelledby="quickFillQuestion">
+            <p id="quickFillQuestion">要覆蓋目前填的內容嗎？</p>
+            <div class="quick-fill-actions">
+              <button type="button" id="quickFillYes" class="btn btn-primary">是，覆蓋</button>
+              <button type="button" id="quickFillNo" class="btn btn-secondary">否，保留</button>
+            </div>
+          </div>
+          <p id="quickFillStatus" class="field-hint" role="status"></p>
+        </div>
         <dl class="recap-box summary-kv" id="step3Recap"></dl>
 
         <form id="bookingForm" novalidate>
@@ -111,7 +122,7 @@
             </div>
             <div class="field">
               <label for="customerPhoneInput" class="label-with-demo"><span>聯絡手機（必填）</span><span class="fake-data-hint" id="customerPhoneHint">示範請填假資料</span></label>
-              <input id="customerPhoneInput" type="tel" class="input" maxlength="10" placeholder="09xx-xxx-xxx" aria-describedby="customerPhoneHint" required inputmode="numeric" />
+              <input id="customerPhoneInput" type="tel" class="input" maxlength="10" placeholder="09xxxxxxxx" aria-describedby="customerPhoneHint" required inputmode="numeric" />
             </div>
           </div>
 
@@ -131,7 +142,8 @@
             <div id="newPetFields" class="form-row form-row-2 mt-8">
               <div class="field">
                 <label for="newPetNameInput">毛孩名稱（選填）</label>
-                <input id="newPetNameInput" type="text" class="input" maxlength="40" placeholder="例如：示範毛孩" />
+                <input id="newPetNameInput" type="text" class="input" maxlength="40" placeholder="例如：示範毛孩" aria-describedby="newPetNameError" />
+                <p id="newPetNameError" class="pet-name-error hidden" role="alert"></p>
               </div>
               <div class="field">
                 <label for="newPetSpeciesInput">犬貓（選填）</label>
@@ -209,7 +221,7 @@
 
           <div class="legal-box" id="legalNoticeBox">
             <h4>個人資料蒐集與跨境雲端處理告知</h4>
-            <p id="privacyNoticeText">本頁為互動示範，所有輸入資料僅暫存於目前頁面記憶體，不會上傳或保存，重新整理即自動還原。以下說明為毛毛示範店的示範內容，正式站尚未開放此寵物資料卡；日後若開放，店家為辦理線上預約與聯繫，會告知如何使用稱呼與聯絡手機。</p>
+            <p id="privacyNoticeText">本頁為互動示範，所有輸入資料僅暫存於目前頁面記憶體，不會上傳或保存，重新整理即自動還原。正式系統辦理預約時，店家會告知如何使用您的稱呼與聯絡手機。下方寵物資料卡目前僅供示範，正式站尚未開放。</p>
             <p id="petPrivacyNoticeText" class="field-hint mt-6">（寵物資料卡正式站尚未開放；以下為示範說明：如您填寫毛孩資料卡，店家將一併蒐集您所提供之寵物狀況，包含犬貓、毛長、性別、是否結紮、過敏／病史、個性與注意事項，僅供預約安排與店內照護參考使用。線上填寫僅供預約溝通，不取代店內紙本或當面簽名確認之服務紀錄。）</p>
             <h4 class="legal-next">跨境傳輸與主機說明</h4>
             <p id="crossBorderText">此示範頁不會上傳或處理任何輸入資料；正式系統此處顯示店家提供的跨境傳輸與主機說明。</p>
@@ -276,7 +288,7 @@
   <footer class="site-footer">
     <div class="container">
       <p>店小二數位《店小二預約通》寵物美容互動示範站｜全站假資料，不連線正式系統、不儲存個資。</p>
-      <p class="footer-line"><a id="officialLineLink" href="https://lin.ee/8va5i4d" target="_blank" rel="noopener noreferrer">店小二數位官方 LINE @053kpdzw</a></p>
+      <p class="footer-line"><a id="officialLineLink" href="https://lin.ee/8va5i4d" target="_blank" rel="noopener noreferrer">店小二數位官方 LINE @053kpdzw</a> ｜ <a id="consultLink" href="https://liff.line.me/2013363241-aDV6SUxA" target="_blank" rel="noopener noreferrer">預約免費諮詢</a></p>
     </div>
   </footer>
 
@@ -292,7 +304,9 @@
         <p id="rescheduleTargetText" class="card-desc"></p>
         <div class="field">
           <label for="rescheduleDateInput">新日期</label>
-          <input id="rescheduleDateInput" type="date" class="input" />
+          <input id="rescheduleDateInput" type="date" class="input" aria-describedby="rescheduleDateError" />
+          <p id="rescheduleDateError" class="pet-name-error hidden" role="alert"></p>
+          <p class="field-hint">公休日為示範設定，正式系統由店家自訂。</p>
         </div>
         <div class="field">
           <label>可改期時段</label>

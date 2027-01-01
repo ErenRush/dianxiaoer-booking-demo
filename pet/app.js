@@ -215,7 +215,7 @@
     });
     if (stepNum === 2) renderStep2();
     if (stepNum === 3) renderStep3();
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: "auto" });
   }
 
   function renderStep1() {
@@ -378,9 +378,97 @@
     $("newPetNoteField").classList.toggle("hidden", hasExisting);
   }
 
+  function currentTaiwanDate() {
+    return new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  }
+
+  function syncDemoDates() {
+    if (DEMO_DATES[0].date !== currentTaiwanDate()) {
+      refreshDemoDates();
+      applyDemoDateRange();
+    }
+  }
+
+  function displayPhone(bk) {
+    return bk.customerPhone ? "示範電話" : "";
+  }
+
+  function clearPetNameError() {
+    $("newPetNameError").textContent = "";
+    $("newPetNameError").classList.add("hidden");
+    $("newPetNameInput").removeAttribute("aria-invalid");
+  }
+
+  const QUICK_FILL_FIELDS = [
+    "customerNameInput", "customerPhoneInput", "petSelectInput",
+    "newPetNameInput", "newPetSpeciesInput", "newPetBreedInput",
+    "newPetCoatLengthInput", "newPetSizeWeightInput", "newPetGenderInput",
+    "newPetNeuteredInput", "newPetBirthYmInput", "newPetAgeYearsInput",
+    "newPetAllergiesInput", "newPetTemperamentInput", "newPetServiceNoteInput",
+    "bookingNoteInput"
+  ];
+
+  function hideQuickFillConfirm() {
+    $("quickFillConfirm").classList.add("hidden");
+    $("quickFillBtn").setAttribute("aria-expanded", "false");
+  }
+
+  function clearQuickFill() {
+    hideQuickFillConfirm();
+    $("quickFillStatus").textContent = "";
+  }
+
+  function applyQuickFill() {
+    const today = currentTaiwanDate().split("-").map(Number);
+    const birthYm = (today[0] - 3) + "-" + String(today[1]).padStart(2, "0");
+    const values = {
+      customerNameInput: "示範顧客",
+      customerPhoneInput: "0900000000",
+      petSelectInput: "",
+      newPetNameInput: "示範毛孩",
+      newPetSpeciesInput: "dog",
+      newPetBreedInput: "示範犬種",
+      newPetCoatLengthInput: "short",
+      newPetSizeWeightInput: "示範用小型犬，約 5 公斤",
+      newPetGenderInput: "male",
+      newPetNeuteredInput: "yes",
+      newPetBirthYmInput: birthYm,
+      newPetAgeYearsInput: "3",
+      newPetAllergiesInput: "示範過敏",
+      newPetTemperamentInput: "示範個性：溫和",
+      newPetServiceNoteInput: "示範毛孩服務備註",
+      bookingNoteInput: "示範備註"
+    };
+    Object.keys(values).forEach((id) => {
+      $(id).value = values[id];
+    });
+    syncNewPetVisibility();
+    clearPetNameError();
+    clearAlert();
+    hideQuickFillConfirm();
+    const agreed = $("privacyAgreeCheckbox").checked;
+    $("quickFillStatus").textContent = agreed
+      ? "已填入示範資料。"
+      : "已填入示範資料，請閱讀個人資料告知後，自行勾選同意。";
+  }
+
   function handleBookingSubmit(ev) {
     ev.preventDefault();
     clearAlert();
+    clearPetNameError();
+
+    const today = currentTaiwanDate();
+    if (state.selectedDate && state.selectedDate < today) {
+      state.selectedDate = "";
+      state.selectedTime = null;
+      refreshDemoDates();
+      applyDemoDateRange();
+      setStep(2);
+      showAlert("所選日期已經過去，請重新選擇預約日期與時段。", "error");
+      window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+      return;
+    }
+    syncDemoDates();
 
     const customerName = $("customerNameInput").value.trim();
     const customerPhone = $("customerPhoneInput").value.trim();
@@ -431,8 +519,13 @@
           "newPetTemperamentInput", "newPetServiceNoteInput"
         ];
         if (petFieldIds.some((id) => String($(id).value || "").trim() !== "")) {
-          showAlert("請輸入毛孩名稱；若不想提供毛孩資料，請清除已填寫的毛孩欄位。", "error");
-          $("newPetNameInput").focus();
+          const input = $("newPetNameInput");
+          const err = $("newPetNameError");
+          err.textContent = "請輸入毛孩名稱；若不想提供毛孩資料，請清除已填寫的毛孩欄位。";
+          err.classList.remove("hidden");
+          input.setAttribute("aria-invalid", "true");
+          input.scrollIntoView({ block: "center", behavior: "auto" });
+          input.focus({ preventScroll: true });
           return;
         }
       }
@@ -444,6 +537,7 @@
       state.selectedTime = null;
       setStep(2);
       showAlert("請重新選擇預約日期與時段。", "error");
+      window.scrollTo({ top: 0, left: 0, behavior: "auto" });
       return;
     }
 
@@ -481,7 +575,7 @@
       ["預約項目", bk.serviceName + (bk.addonNames.length ? "（加購：" + bk.addonNames.join("、") + "）" : "") + "（約 " + bk.durationMin + " 分鐘）"],
       ["預約時間", formatDateWithWeekday(bk.date) + " " + bk.startTime],
       ["店家／美容師", "毛毛示範店 · " + bk.stylistName],
-      ["聯絡人與電話", bk.customerName + " · " + bk.customerPhone],
+      ["聯絡人與電話", bk.customerName + " · " + displayPhone(bk)],
     ];
     if (bk.pet && bk.pet.name) {
       rows.push(["毛孩資料卡", formatPetSummaryText(bk.pet)]);
@@ -547,7 +641,7 @@
           '<span class="badge ' + (active ? "badge-confirmed" : "badge-cancelled") + '">' + statusText + "</span>" +
         "</div>" +
         '<p class="item-meta">時間：' + escapeHtml(formatDateWithWeekday(bk.date)) + " " + escapeHtml(bk.startTime) + "（約 " + bk.durationMin + " 分鐘）</p>" +
-        '<p class="item-meta">' + (isAdmin ? "服務人員：" : "美容師：") + escapeHtml(bk.stylistName) + (isAdmin ? "｜飼主：" + escapeHtml(bk.customerName) + "（" + escapeHtml(bk.customerPhone) + "）" : "") + "</p>" +
+        '<p class="item-meta">' + (isAdmin ? "服務人員：" : "美容師：") + escapeHtml(bk.stylistName) + (isAdmin ? "｜飼主：" + escapeHtml(bk.customerName) + "（" + escapeHtml(displayPhone(bk)) + "）" : "") + "</p>" +
         petHtml +
         '<div class="btn-row mt-10">' +
           '<button type="button" class="btn btn-outline btn-sm btn-detail" data-id="' + escapeHtml(bk.id) + '">檢視詳情</button>' +
@@ -627,7 +721,7 @@
       ["預約時間", formatDateWithWeekday(bk.date) + " " + bk.startTime],
       ["服務人員", bk.stylistName],
       ["飼主稱呼", bk.customerName],
-      ["聯絡手機", bk.customerPhone],
+      ["聯絡手機", displayPhone(bk)],
     ];
     if (bk.pet && bk.pet.name) {
       rows.push(["毛孩名稱", bk.pet.name]);
@@ -664,6 +758,9 @@
     if (!bk) return;
     state.modalBookingId = bookingId;
     $("rescheduleTargetText").textContent = "目前預約：" + bk.serviceName + "（" + bk.date + " " + bk.startTime + "）";
+    syncDemoDates();
+    $("rescheduleDateError").classList.add("hidden");
+    $("rescheduleDateError").textContent = "";
     $("rescheduleDateInput").value = bk.date;
     $("confirmRescheduleBtn").disabled = true;
     openModal("rescheduleModal");
@@ -714,10 +811,11 @@
       $(id).max = last.date;
     });
     $("dateInput").value = state.selectedDate;
-    $("demoDateHint").textContent = "示範日期為 " + first.date + " 至 " + last.date + "，" + closed.date + "（週" + closed.weekday + "）為示範公休。";
+    $("demoDateHint").textContent = "示範日期為 " + first.date + " 至 " + last.date + "，" + closed.date + "（週" + closed.weekday + "）為示範公休。公休日為示範設定，正式系統由店家自訂。";
   }
 
   function resetAllDemo() {
+    clearPetNameError();
     refreshDemoDates();
     state = createFreshState();
     applyDemoDateRange();
@@ -755,6 +853,40 @@
     $("backToStep2Btn").addEventListener("click", () => setStep(2));
     $("petSelectInput").addEventListener("change", syncNewPetVisibility);
     $("bookingForm").addEventListener("submit", handleBookingSubmit);
+    $("newPetNameInput").addEventListener("input", () => {
+      if ($("newPetNameInput").value.trim()) clearPetNameError();
+    });
+    $("petSelectInput").addEventListener("change", clearPetNameError);
+    $("bookingForm").addEventListener("reset", clearPetNameError);
+    $("quickFillBtn").addEventListener("click", () => {
+      const hasContent = QUICK_FILL_FIELDS.some((id) => String($(id).value || "").length > 0);
+      if (hasContent) {
+        $("quickFillStatus").textContent = "";
+        $("quickFillConfirm").classList.remove("hidden");
+        $("quickFillBtn").setAttribute("aria-expanded", "true");
+        $("quickFillNo").focus({ preventScroll: true });
+        $("quickFillConfirm").scrollIntoView({ block: "nearest", behavior: "auto" });
+        return;
+      }
+      applyQuickFill();
+      $("quickFillBtn").focus({ preventScroll: true });
+    });
+    $("quickFillYes").addEventListener("click", () => {
+      applyQuickFill();
+      $("quickFillBtn").focus({ preventScroll: true });
+    });
+    $("quickFillNo").addEventListener("click", () => {
+      hideQuickFillConfirm();
+      $("quickFillBtn").focus({ preventScroll: true });
+    });
+    $("quickFillConfirm").addEventListener("keydown", (ev) => {
+      if (ev.key === "Escape") {
+        hideQuickFillConfirm();
+        $("quickFillBtn").focus({ preventScroll: true });
+      }
+    });
+    $("bookingForm").addEventListener("reset", clearQuickFill);
+    $("bookingForm").addEventListener("submit", hideQuickFillConfirm);
     $("goMyBookingsBtn").addEventListener("click", () => switchTab("my"));
     $("bookAnotherBtn").addEventListener("click", () => {
       state.selectedServiceId = null;
@@ -766,11 +898,34 @@
     });
     $("resetDemoBtn").addEventListener("click", resetAllDemo);
 
-    $("rescheduleDateInput").addEventListener("change", loadRescheduleSlots);
+    $("rescheduleDateInput").addEventListener("change", () => {
+      syncDemoDates();
+      $("rescheduleDateError").classList.add("hidden");
+      loadRescheduleSlots();
+    });
     $("confirmRescheduleBtn").addEventListener("click", () => {
       const bk = state.bookings.find((b) => b.id === state.modalBookingId);
       if (!bk || bk.status !== "confirmed") return;
       const newDate = $("rescheduleDateInput").value;
+      if (newDate && newDate < currentTaiwanDate()) {
+        syncDemoDates();
+        $("rescheduleDateInput").value = "";
+        loadRescheduleSlots();
+        $("rescheduleDateError").textContent = "所選日期已經過去，請重新選擇改期日期與時段。";
+        $("rescheduleDateError").classList.remove("hidden");
+        $("rescheduleDateInput").focus();
+        return;
+      }
+      if (DEMO_DATES[0].date !== currentTaiwanDate()) {
+        syncDemoDates();
+        const updated = DEMO_DATES.find((d) => d.date === newDate);
+        if (!updated || updated.closed) {
+          loadRescheduleSlots();
+          $("rescheduleDateError").textContent = "日期已更新，請重新選擇改期日期與時段。";
+          $("rescheduleDateError").classList.remove("hidden");
+          return;
+        }
+      }
       const dateObj = DEMO_DATES.find((d) => d.date === newDate);
       const time = state.rescheduleSelectedTime;
       if (!dateObj || dateObj.closed || !time || !TIME_SLOTS.includes(time) || getRescheduleTakenTimes(newDate).includes(time)) {
