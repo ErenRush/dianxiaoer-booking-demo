@@ -115,7 +115,7 @@
       "stylistName": "小安",
       "dayOffset": 2,
       "startTime": "13:30",
-      "customerName": "陳小姐（示範）",
+      "customerName": "示範顧客 B",
       "customerPhone": "0900000001",
       "note": "貓咪容易緊張，先讓牠適應環境",
       "status": "confirmed",
@@ -123,7 +123,7 @@
     }
   ],
   "quickFill": {
-    "customerName": "示範顧客",
+    "customerName": "示範顧客 A",
     "customerPhone": "0900000000",
     "petName": "示範毛孩",
     "species": "dog",
