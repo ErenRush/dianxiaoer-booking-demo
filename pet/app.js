@@ -101,7 +101,7 @@
         date: DEMO_DATES[2].date,
         weekday: DEMO_DATES[2].weekday,
         startTime: "13:30",
-        customerName: "陳小姐（示範）",
+        customerName: "示範顧客 B",
         customerPhone: "0900000001",
         note: "貓咪容易緊張，先讓牠適應環境",
         status: "confirmed",
@@ -431,7 +431,7 @@
     const today = currentTaiwanDate().split("-").map(Number);
     const birthYm = (today[0] - 3) + "-" + String(today[1]).padStart(2, "0");
     const values = {
-      customerNameInput: "示範顧客",
+      customerNameInput: "示範顧客 A",
       customerPhoneInput: "0900000000",
       petSelectInput: "",
       newPetNameInput: "示範毛孩",
@@ -968,8 +968,9 @@
 
   init();
 
+  const phraseSegmenter = typeof Intl !== "undefined" && Intl.Segmenter ? new Intl.Segmenter("zh-Hant", { granularity: "word" }) : null;
   function protectPhrases(root) {
-    const phrases = ["勾選同意", "示範電話", "勾選", "總計", "資料", "示範", "同意", "保濕", "保留", "個性", "健康", "全站", "基礎", "填寫", "客製", "寵物", "居家", "建立", "手機", "提醒", "操作", "教學", "時長", "正式", "注意", "病史", "目前", "短毛", "稱呼", "系統", "肩頸", "蒐集", "蓬鬆", "瀏海", "造型", "跨境", "電棒", "頁面", "項目", "預約", "設定", "觀察", "告知", "重新"];
+    const phrases = ["5 公斤", "公斤", "示範用小型犬", "示範犬種", "3 歲", "8 歲", "分鐘）", "不會", "自動", "訊息", "改期", "任何", "參考", "瀏覽器", "溝通", "整理", "暫存", "保存", "使用", "包含", "是否", "同樣", "毛躁", "加厚", "正式系統", "還原", "示範用", "已結紮", "示範顧客 A", "示範顧客 B", "示範顧客", "注意事項", "性別", "陌生環境", "勾選同意", "示範電話", "勾選", "總計", "資料", "示範", "同意", "保濕", "保留", "個性", "健康", "全站", "基礎", "填寫", "客製", "寵物", "居家", "建立", "手機", "提醒", "操作", "教學", "時長", "正式", "注意", "病史", "目前", "短毛", "稱呼", "系統", "肩頸", "蒐集", "蓬鬆", "瀏海", "造型", "跨境", "電棒", "頁面", "項目", "預約", "設定", "觀察", "告知", "重新"];
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     const nodes = [];
     while (walker.nextNode()) nodes.push(walker.currentNode);
@@ -977,14 +978,27 @@
       const parent = node.parentElement;
       if (!parent || parent.closest("script, style, textarea, .nowrap-phrase")) continue;
       const text = node.textContent;
-      if (!phrases.some((p) => text.includes(p))) continue;
+      const dynamicWords = new Map();
+      if (phraseSegmenter) {
+        for (const part of phraseSegmenter.segment(text)) {
+          const word = part.segment;
+          if (part.isWordLike && word.length >= 2 && word.length <= 12 && /[\u3400-\u9fff]/.test(word)) dynamicWords.set(part.index, word);
+        }
+      }
+      const matchPhrase = (pos) => {
+        let found = null;
+        for (const p of phrases) {
+          if (text.startsWith(p, pos) && (!found || p.length > found.length)) found = p;
+        }
+        const dynamic = dynamicWords.get(pos);
+        if (dynamic && (!found || dynamic.length > found.length)) found = dynamic;
+        return found;
+      };
+      if (!dynamicWords.size && !phrases.some((p) => text.includes(p))) continue;
       const frag = document.createDocumentFragment();
       let i = 0;
       while (i < text.length) {
-        let hit = null;
-        for (const p of phrases) {
-          if (text.startsWith(p, i)) { hit = p; break; }
-        }
+        const hit = matchPhrase(i);
         if (hit) {
           const span = document.createElement("span");
           span.className = "nowrap-phrase";
@@ -993,7 +1007,7 @@
           i += hit.length;
         } else {
           let j = i + 1;
-          while (j < text.length && !phrases.some((p) => text.startsWith(p, j))) j++;
+          while (j < text.length && !matchPhrase(j)) j++;
           frag.appendChild(document.createTextNode(text.slice(i, j)));
           i = j;
         }

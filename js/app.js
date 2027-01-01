@@ -7,8 +7,11 @@
 
   var VALID_THEMES = ['rose', 'emerald', 'cream', 'apricot', 'roast'];
   var urlParams = new URLSearchParams(window.location.search);
-  var customStore = (urlParams.get('store') || '').trim();
-  var SHOP_NAME = customStore || '沐光沙龍・左營概念店';
+  // 網址只允許選擇本頁既有的示範店；其他值一律回到預設示範店。
+  var DEFAULT_SHOP_NAME = '沐光沙龍・左營概念店';
+  var requestedStore = (urlParams.get('store') || '').trim();
+  var customStore = requestedStore === DEFAULT_SHOP_NAME ? DEFAULT_SHOP_NAME : '';
+  var SHOP_NAME = customStore || DEFAULT_SHOP_NAME;
   var initialTheme = (urlParams.get('theme') || 'rose').toLowerCase();
   if (VALID_THEMES.indexOf(initialTheme) === -1) initialTheme = 'rose';
 
@@ -387,12 +390,12 @@
       'DTSTAMP:' + dtStamp,
       'DTSTART;TZID=Asia/Taipei:' + formatICSDateTimeLocal(booking.date, booking.startTime),
       'DTEND;TZID=Asia/Taipei:' + formatICSDateTimeLocal(booking.date, endTime),
-      'SUMMARY:' + escapeICSText(SHOP_NAME + '｜' + (svc ? svc.name : '預約服務')),
+      'SUMMARY:' + escapeICSText('【示範預約】' + SHOP_NAME + '｜' + (svc ? svc.name : '預約服務')),
       'LOCATION:' + escapeICSText(SHOP_ADDR),
       'DESCRIPTION:' + escapeICSText(
-        '預約編號：' + booking.code + '\n服務師傅：' + (st ? st.name : '') + '\n金額：' + formatNT(booking.price) + '\n電話：' + SHOP_PHONE
+        '此為示範預約，僅供體驗，未實際保留時段。\n預約編號：' + booking.code + '\n服務師傅：' + (st ? st.name : '') + '\n金額：' + formatNT(booking.price) + '\n電話：' + SHOP_PHONE
       ),
-      'STATUS:CONFIRMED',
+      'STATUS:TENTATIVE',
       'END:VEVENT',
       'END:VCALENDAR'
     ];
@@ -411,11 +414,11 @@
     var dates = formatICSDateTimeLocal(booking.date, booking.startTime) + '/' + formatICSDateTimeLocal(booking.date, endTime);
     return (
       'https://calendar.google.com/calendar/render?action=TEMPLATE' +
-      '&text=' + encodeURIComponent(SHOP_NAME + '｜' + (svc ? svc.name : '預約服務')) +
+      '&text=' + encodeURIComponent('【示範預約】' + SHOP_NAME + '｜' + (svc ? svc.name : '預約服務')) +
       '&dates=' + encodeURIComponent(dates) +
       '&ctz=Asia/Taipei' +
       '&location=' + encodeURIComponent(SHOP_ADDR) +
-      '&details=' + encodeURIComponent('預約編號：' + booking.code + '\n服務師傅：' + (st ? st.name : '') + '\n金額：' + formatNT(booking.price))
+      '&details=' + encodeURIComponent('此為示範預約，僅供體驗，未實際保留時段。\n預約編號：' + booking.code + '\n服務師傅：' + (st ? st.name : '') + '\n金額：' + formatNT(booking.price))
     );
   }
 
@@ -424,7 +427,7 @@
      ======================================================================== */
   var toastTimer = null;
 
-  function showToast(message, isError) {
+  function showToast(message, isError, inlineConfirmation) {
     var container = document.getElementById('toast-container');
     if (!container) return;
     if (toastTimer) {
@@ -432,6 +435,7 @@
       toastTimer = null;
     }
     container.innerHTML = '';
+    document.querySelectorAll('.toast-inline-confirm').forEach(function (old) { old.remove(); });
     var el = document.createElement('div');
     el.className = 'toast' + (isError ? ' is-error' : '');
     el.textContent = message;
@@ -443,7 +447,14 @@
         toastTimer = null;
       }
     });
-    container.appendChild(el);
+    var confirmCard = inlineConfirmation ? document.querySelector('#customer-content .confirm-hero') : null;
+    if (confirmCard && confirmCard.parentNode) {
+      el.classList.add('toast-inline-confirm');
+      el.setAttribute('role', 'status');
+      confirmCard.parentNode.insertBefore(el, confirmCard);
+    } else {
+      container.appendChild(el);
+    }
     toastTimer = setTimeout(function () {
       el.style.opacity = '0';
       el.style.transform = 'translateY(-6px)';
@@ -805,6 +816,7 @@
           '<textarea id="cust-note-input" rows="2" class="form-textarea" placeholder="例如：希望修層次、上次染深色">' + escapeHtml(w.note) + '</textarea>' +
         '</div>' +
 
+        '<div class="submit-privacy-note"><a id="submit-privacy-link" href="#demo-privacy-notice">示範資料只保存在此瀏覽器</a></div>' +
         '<div class="step-nav-bar">' +
           '<button type="button" class="btn btn-outline" data-goto-step="3">← 上一步</button>' +
           '<button type="submit" class="btn btn-primary btn-grow">送出預約 ✓</button>' +
@@ -844,7 +856,7 @@
       '<div class="section-heading"><h3>模擬 LINE 官方帳號通知</h3><span>LINE 卡片通知</span></div>' +
       '<div class="line-preview-box">' +
         '<div class="line-chat-topbar">' +
-          '<div class="line-chat-topbar-left"><span>‹</span><span>' + SHOP_NAME + '</span></div>' +
+          '<div class="line-chat-topbar-left"><span>‹</span><span>' + escapeHtml(SHOP_NAME) + '</span></div>' +
           '<span>⋮</span>' +
         '</div>' +
         '<div class="line-chat-body">' +
@@ -852,12 +864,12 @@
           '<div class="line-msg-row">' +
             '<img src="assets/salon-logo.svg" alt="官方帳號" class="line-msg-avatar" width="28" height="28" />' +
             '<div class="line-msg-col">' +
-              '<div class="line-msg-sender">' + SHOP_NAME + '</div>' +
+              '<div class="line-msg-sender">' + escapeHtml(SHOP_NAME) + '</div>' +
               '<div class="line-flex-wrap">' +
                 '<div class="line-flex-card">' +
                   '<div class="line-flex-head">' +
-                    '<div class="line-flex-kicker">預約成立通知</div>' +
-                    '<div class="line-flex-title">已為您保留專屬時段</div>' +
+                    '<div class="line-flex-kicker">示範預約通知</div>' +
+                    '<div class="line-flex-title">此為示範，未實際保留時段</div>' +
                   '</div>' +
                   '<div class="line-flex-body">' +
                     '<div class="line-kv"><span>編號</span><strong>' + escapeHtml(bk.code) + '</strong></div>' +
@@ -988,7 +1000,7 @@
 
     header.innerHTML =
       '<div class="owner-top-row">' +
-        '<div class="owner-shop-title"><span>' + SHOP_NAME + '</span><span class="owner-demo-tag">' + (store.mode === 'api' ? '即時連線' : '示範資料') + '</span></div>' +
+        '<div class="owner-shop-title"><span>' + escapeHtml(SHOP_NAME) + '</span><span class="owner-demo-tag">' + (store.mode === 'api' ? '即時連線' : '示範資料') + '</span></div>' +
         '<div class="owner-date-label" id="owner-header-date">' + D.formatDateTW(activeDate) + '</div>' +
       '</div>' +
       '<div class="kpi-grid">' +
@@ -1312,7 +1324,7 @@
           '<div class="line-msg-row">' +
             '<img src="assets/salon-logo.svg" alt="通知小幫手" class="line-msg-avatar" width="28" height="28" />' +
             '<div class="line-msg-col">' +
-              '<div class="line-msg-sender">' + SHOP_NAME + '・班表機器人</div>' +
+              '<div class="line-msg-sender">' + escapeHtml(SHOP_NAME) + '・班表機器人</div>' +
               '<div class="line-flex-wrap">' +
                 '<div class="line-flex-card">' +
                   '<div class="line-flex-head is-push">' +
@@ -1442,7 +1454,7 @@
           '</div>' +
           '<div class="form-group"><label class="form-label">選擇空檔時段（劃線為已約滿）</label>' + slotGrid + '</div>' +
           '<div class="two-col-actions">' +
-            '<div class="form-group"><label class="form-label" for="dr-name">顧客姓名<span class="form-req">*</span></label><input id="dr-name" type="text" class="form-input" placeholder="例如：陳先生" value="' + escapeHtml(dr.name) + '" /></div>' +
+            '<div class="form-group"><label class="form-label" for="dr-name">顧客姓名<span class="form-req">*</span></label><input id="dr-name" type="text" class="form-input" placeholder="例如：示範顧客 A" value="' + escapeHtml(dr.name) + '" /></div>' +
             '<div class="form-group"><label class="form-label" for="dr-phone">手機號碼<span class="form-req">*</span></label><input id="dr-phone" type="tel" class="form-input" placeholder="09xxxxxxxx" value="' + escapeHtml(dr.phone) + '" /></div>' +
           '</div>' +
           '<div class="form-group"><label class="form-label" for="dr-note">備註（選填）</label><input id="dr-note" type="text" class="form-input" placeholder="例如：電話急約、指定剪短" value="' + escapeHtml(dr.note) + '" /></div>' +
@@ -1696,6 +1708,17 @@
       }
     });
 
+    document.getElementById('customer-content').addEventListener('click', function (e) {
+      var link = e.target.closest('#submit-privacy-link');
+      if (!link) return;
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      var notice = document.getElementById('demo-privacy-notice');
+      if (!notice) return;
+      e.preventDefault();
+      notice.scrollIntoView({ behavior: 'instant', block: 'start' });
+      notice.focus({ preventScroll: true });
+    });
+
     // 顧客端表單輸入與送出
     document.getElementById('customer-content').addEventListener('input', function (e) {
       if (e.target.id === 'cust-name-input') ui.wizard.name = e.target.value;
@@ -1754,7 +1777,7 @@
           renderAll();
           var sc = document.getElementById('customer-scroll');
           if (sc) sc.scrollTop = 0;
-          showToast('示範預約完成，已同步老闆後台並鎖定時段');
+          showToast('示範預約完成，已同步老闆後台並鎖定時段', false, true);
         })
         .catch(function (err) {
           if (err && err.status === 409) {
@@ -2091,8 +2114,9 @@
     else run();
   })();
 
+  const phraseSegmenter = typeof Intl !== "undefined" && Intl.Segmenter ? new Intl.Segmenter("zh-Hant", { granularity: "word" }) : null;
   function protectPhrases(root) {
-    const phrases = ["勾選同意", "示範電話", "勾選", "總計", "資料", "示範", "同意", "保濕", "保留", "個性", "健康", "全站", "基礎", "填寫", "客製", "寵物", "居家", "建立", "手機", "提醒", "操作", "教學", "時長", "正式", "注意", "病史", "目前", "短毛", "稱呼", "系統", "肩頸", "蒐集", "蓬鬆", "瀏海", "造型", "跨境", "電棒", "頁面", "項目", "預約", "設定", "觀察", "告知", "重新"];
+    const phrases = ["5 公斤", "公斤", "示範用小型犬", "示範犬種", "3 歲", "8 歲", "分鐘）", "不會", "自動", "訊息", "改期", "任何", "參考", "瀏覽器", "溝通", "整理", "暫存", "保存", "使用", "包含", "是否", "同樣", "毛躁", "加厚", "正式系統", "還原", "示範用", "已結紮", "示範顧客 A", "示範顧客 B", "示範顧客", "注意事項", "性別", "陌生環境", "勾選同意", "示範電話", "勾選", "總計", "資料", "示範", "同意", "保濕", "保留", "個性", "健康", "全站", "基礎", "填寫", "客製", "寵物", "居家", "建立", "手機", "提醒", "操作", "教學", "時長", "正式", "注意", "病史", "目前", "短毛", "稱呼", "系統", "肩頸", "蒐集", "蓬鬆", "瀏海", "造型", "跨境", "電棒", "頁面", "項目", "預約", "設定", "觀察", "告知", "重新"];
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     const nodes = [];
     while (walker.nextNode()) nodes.push(walker.currentNode);
@@ -2100,14 +2124,27 @@
       const parent = node.parentElement;
       if (!parent || parent.closest("script, style, textarea, .nowrap-phrase")) continue;
       const text = node.textContent;
-      if (!phrases.some((p) => text.includes(p))) continue;
+      const dynamicWords = new Map();
+      if (phraseSegmenter) {
+        for (const part of phraseSegmenter.segment(text)) {
+          const word = part.segment;
+          if (part.isWordLike && word.length >= 2 && word.length <= 12 && /[\u3400-\u9fff]/.test(word)) dynamicWords.set(part.index, word);
+        }
+      }
+      const matchPhrase = (pos) => {
+        let found = null;
+        for (const p of phrases) {
+          if (text.startsWith(p, pos) && (!found || p.length > found.length)) found = p;
+        }
+        const dynamic = dynamicWords.get(pos);
+        if (dynamic && (!found || dynamic.length > found.length)) found = dynamic;
+        return found;
+      };
+      if (!dynamicWords.size && !phrases.some((p) => text.includes(p))) continue;
       const frag = document.createDocumentFragment();
       let i = 0;
       while (i < text.length) {
-        let hit = null;
-        for (const p of phrases) {
-          if (text.startsWith(p, i)) { hit = p; break; }
-        }
+        const hit = matchPhrase(i);
         if (hit) {
           const span = document.createElement("span");
           span.className = "nowrap-phrase";
@@ -2116,7 +2153,7 @@
           i += hit.length;
         } else {
           let j = i + 1;
-          while (j < text.length && !phrases.some((p) => text.startsWith(p, j))) j++;
+          while (j < text.length && !matchPhrase(j)) j++;
           frag.appendChild(document.createTextNode(text.slice(i, j)));
           i = j;
         }

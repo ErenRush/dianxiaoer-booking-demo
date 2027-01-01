@@ -47,7 +47,7 @@
   function buildReceiptFlex(info) {
     return {
       type: 'flex',
-      altText: '【預約成立】' + (info.shopName || '沐光沙龍') + ' ' + info.dateLabel + ' ' + info.startTime,
+      altText: '【示範預約】' + (info.shopName || '沐光沙龍') + ' ' + info.dateLabel + ' ' + info.startTime,
       contents: {
         type: 'bubble',
         size: 'kilo',
@@ -57,7 +57,7 @@
           backgroundColor: '#103D33',
           paddingAll: '16px',
           contents: [
-            { type: 'text', text: '預約成立通知', color: '#FDE68A', size: 'xs', weight: 'bold' },
+            { type: 'text', text: '示範預約通知', color: '#FDE68A', size: 'xs', weight: 'bold' },
             { type: 'text', text: info.shopName || '沐光沙龍・左營概念店', color: '#FFFFFF', size: 'md', weight: 'bold', margin: 'xs' }
           ]
         },

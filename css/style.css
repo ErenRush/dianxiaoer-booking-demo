@@ -3727,10 +3727,41 @@ button, .btn, .switch-btn, .reset-btn, .theme-swatch, .liff-theme-btn, .nav-tab,
 
 .nowrap-phrase { white-space: nowrap; }
 
-/* 完成頁提示泡泡放在導流橫幅位置，避免蓋住完成卡片與下方內容 */
+/* 完成頁提示泡泡排在完成卡片上方的正常版面中，不遮蓋諮詢按鈕或完成卡片 */
+.toast.toast-inline-confirm {
+  position: static;
+  display: flex;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  margin: 0 0 12px;
+  justify-content: center;
+  text-align: center;
+  font-size: 12px;
+  animation: none;
+}
 @media (max-width: 720px) {
   .toast-container {
-    top: 62px;
+    top: calc(var(--top-bar-h) + var(--demo-banner-h) + 8px);
     bottom: auto;
   }
 }
+
+/* 送出預約前的示範資料保存提示 */
+.submit-privacy-note { margin: 4px 0 8px; text-align: center; }
+#submit-privacy-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 4px 8px;
+  box-sizing: border-box;
+  color: var(--brand-primary-dark);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#demo-privacy-notice { scroll-margin-top: calc(var(--top-bar-h) + var(--demo-banner-h) + 8px); }
