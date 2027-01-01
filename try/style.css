@@ -988,3 +988,29 @@ summary {
   text-wrap: pretty;
 }
 .reload-demo-btn { min-height: 44px; min-width: 44px; margin-top: 12px; }
+
+/* 20270102e：確保按鍵、輸入與連結的點擊範圍至少 44px */
+button,
+input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]),
+select,
+textarea,
+.footer-line a {
+  min-height: 44px;
+  min-width: 44px;
+  box-sizing: border-box;
+}
+.modal-close {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+}
+.footer-line a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+}
+button.btn-sm {
+  min-height: 44px;
+  min-width: 44px;
+}

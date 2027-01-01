@@ -3765,3 +3765,32 @@ button, .btn, .switch-btn, .reset-btn, .theme-swatch, .liff-theme-btn, .nav-tab,
   text-underline-offset: 3px;
 }
 #demo-privacy-notice { scroll-margin-top: calc(var(--top-bar-h) + var(--demo-banner-h) + 8px); }
+
+/* 一鍵填入提示排在按鈕下方的正常版面中，不遮蓋標題區、表單按鈕或諮詢按鈕 */
+.toast.toast-inline-autofill {
+  min-height: 44px;
+  margin: 0 0 12px;
+  padding: 7px 12px;
+  box-shadow: none;
+}
+
+/* 20270102e：確保輸入與點擊範圍至少 44px */
+input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]),
+select,
+textarea,
+.toast {
+  min-height: 44px;
+  min-width: 44px;
+  box-sizing: border-box;
+}
+
+/* 手機版諮詢橫幅隨頁面捲動，初始位置維持不變 */
+@media (max-width: 720px) {
+  .demo-return-banner {
+    position: absolute;
+    top: var(--top-bar-h);
+  }
+  html {
+    scroll-padding-top: var(--top-bar-h);
+  }
+}

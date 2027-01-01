@@ -448,8 +448,12 @@
       }
     });
     var confirmCard = inlineConfirmation ? document.querySelector('#customer-content .confirm-hero') : null;
+    if (inlineConfirmation === 'autofill') {
+      confirmCard = document.getElementById('customer-booking-form');
+    }
     if (confirmCard && confirmCard.parentNode) {
       el.classList.add('toast-inline-confirm');
+      if (inlineConfirmation === 'autofill') el.classList.add('toast-inline-autofill');
       el.setAttribute('role', 'status');
       confirmCard.parentNode.insertBefore(el, confirmCard);
     } else {
@@ -1652,7 +1656,7 @@
         ui.wizard.note = sample.note;
         ui.wizard.errors = {};
         renderCustomerView();
-        showToast('已帶入示範聯絡資料');
+        showToast('已帶入示範聯絡資料', false, 'autofill');
         return;
       }
       if (target.dataset.downloadIcs) {
@@ -2116,7 +2120,8 @@
 
   const phraseSegmenter = typeof Intl !== "undefined" && Intl.Segmenter ? new Intl.Segmenter("zh-Hant", { granularity: "word" }) : null;
   function protectPhrases(root) {
-    const phrases = ["5 公斤", "公斤", "示範用小型犬", "示範犬種", "3 歲", "8 歲", "分鐘）", "不會", "自動", "訊息", "改期", "任何", "參考", "瀏覽器", "溝通", "整理", "暫存", "保存", "使用", "包含", "是否", "同樣", "毛躁", "加厚", "正式系統", "還原", "示範用", "已結紮", "示範顧客 A", "示範顧客 B", "示範顧客", "注意事項", "性別", "陌生環境", "勾選同意", "示範電話", "勾選", "總計", "資料", "示範", "同意", "保濕", "保留", "個性", "健康", "全站", "基礎", "填寫", "客製", "寵物", "居家", "建立", "手機", "提醒", "操作", "教學", "時長", "正式", "注意", "病史", "目前", "短毛", "稱呼", "系統", "肩頸", "蒐集", "蓬鬆", "瀏海", "造型", "跨境", "電棒", "頁面", "項目", "預約", "設定", "觀察", "告知", "重新"];
+    const overlapProtected = ["耳圈染", "毛長", "店內", "資料卡", "示範站", "鍵名", "撞色", "假資料"];
+    const phrases = ["耳圈染", "毛長", "店內", "資料卡", "示範站", "鍵名", "撞色", "假資料", "5 公斤", "公斤", "示範用小型犬", "示範犬種", "3 歲", "8 歲", "分鐘）", "不會", "自動", "訊息", "改期", "任何", "參考", "瀏覽器", "溝通", "整理", "暫存", "保存", "使用", "包含", "是否", "同樣", "毛躁", "加厚", "正式系統", "還原", "示範用", "已結紮", "示範顧客 A", "示範顧客 B", "示範顧客", "注意事項", "性別", "陌生環境", "勾選同意", "示範電話", "勾選", "總計", "資料", "示範", "同意", "保濕", "保留", "個性", "健康", "全站", "基礎", "填寫", "客製", "寵物", "居家", "建立", "手機", "提醒", "操作", "教學", "時長", "正式", "注意", "病史", "目前", "短毛", "稱呼", "系統", "肩頸", "蒐集", "蓬鬆", "瀏海", "造型", "跨境", "電棒", "頁面", "項目", "預約", "設定", "觀察", "告知", "重新"];
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     const nodes = [];
     while (walker.nextNode()) nodes.push(walker.currentNode);
@@ -2138,6 +2143,16 @@
         }
         const dynamic = dynamicWords.get(pos);
         if (dynamic && (!found || dynamic.length > found.length)) found = dynamic;
+        if (found) {
+          // 前段詞語若跨進指定詞語，合併成一整段，避免指定詞語被拆開。
+          let end = pos + found.length;
+          for (let k = pos + 1; k < end; k++) {
+            for (const p of overlapProtected) {
+              if (text.startsWith(p, k) && k + p.length > end) end = k + p.length;
+            }
+          }
+          found = text.slice(pos, end);
+        }
         return found;
       };
       if (!dynamicWords.size && !phrases.some((p) => text.includes(p))) continue;
